@@ -46,6 +46,100 @@ class ExactPathMatchSanitizer extends PathInjectionSanitizer {
   }
 }
 
+/** A canonical file constructed without calling an application-defined override. */
+private class CanonicalFileCall extends MethodCall {
+  CanonicalFileCall() {
+    this.getMethod().hasQualifiedName("java.io", "File", "getCanonicalFile") and
+    this.getQualifier().(ClassInstanceExpr).getConstructedType() instanceof TypeFile
+  }
+}
+
+/**
+ * Holds if `read` reads the local definition initialized to `value`.
+ * Unlike may-flow, this does not accept a phi that also contains an unchecked file.
+ */
+private predicate readsFileValue(Expr read, Expr value) {
+  exists(SsaExplicitWrite def |
+    def.getSourceVariable().getVariable() instanceof LocalScopeVariable and
+    def.getDefiningExpr().(VariableAssign).getSource() = value and
+    read = def.getARead()
+  )
+}
+
+/**
+ * Holds if `directory` is canonicalized directly from a parameter of `helper`.
+ * Restricting the origin lets us preserve that parameter's taint at calls to the helper.
+ */
+private predicate containmentDirectory(
+  CanonicalFileCall directory, Method helper, Parameter parameter
+) {
+  exists(ClassInstanceExpr file, SsaParameterInit def |
+    file = directory.getQualifier() and
+    file.getNumArgument() = 1 and
+    file.getArgument(0) = def.getARead() and
+    parameter = def.getParameter() and
+    parameter.getCallable() = helper
+  )
+}
+
+/**
+ * Holds if `guard` compares the parent of the canonical `candidate` to `directory`.
+ */
+private predicate canonicalParentGuard(
+  Guard guard, CanonicalFileCall candidate, CanonicalFileCall directory
+) {
+  exists(MethodCall equals, MethodCall parent, Expr allowed |
+    guard = equals and
+    equals.getMethod().hasQualifiedName("java.io", "File", "equals") and
+    parent.getMethod().hasQualifiedName("java.io", "File", "getParentFile") and
+    readsFileValue(parent.getQualifier(), candidate) and
+    readsFileValue(allowed, directory)
+  |
+    equals.getQualifier() = parent and equals.getArgument(0) = allowed
+    or
+    equals.getQualifier() = allowed and equals.getArgument(0) = parent
+  )
+}
+
+/**
+ * Holds if `ret` returns the unchanged canonical candidate on a successful containment check.
+ * Only static helpers with a directory parameter are modeled. In particular, we do not
+ * assume that an arbitrary expression producing the allowed directory is trusted.
+ */
+private predicate canonicalContainmentReturn(ReturnStmt ret, Parameter directoryParameter) {
+  exists(Method helper, CanonicalFileCall candidate, CanonicalFileCall directory, Guard guard |
+    helper = ret.getEnclosingCallable() and
+    helper.isStatic() and
+    containmentDirectory(directory, helper, directoryParameter) and
+    readsFileValue(ret.getExpr(), candidate) and
+    canonicalParentGuard(guard, candidate, directory) and
+    guard.controls(ret.getBasicBlock(), true)
+  )
+}
+
+/** A canonical file returned only after a successful containment check. */
+private class CanonicalContainmentSanitizer extends PathInjectionSanitizer {
+  CanonicalContainmentSanitizer() {
+    this.asExpr() = any(ReturnStmt ret | canonicalContainmentReturn(ret, _)).getExpr()
+  }
+}
+
+/**
+ * Preserve the allowed directory's influence on a containment helper's result.
+ * The successful return removes the candidate's influence, not the directory's:
+ * choosing an attacker-controlled allowed directory is still path injection.
+ */
+private class ContainmentDirectoryTaintStep extends AdditionalTaintStep {
+  override predicate step(DataFlow::Node n1, DataFlow::Node n2) {
+    exists(ReturnStmt ret, Parameter parameter, MethodCall call |
+      canonicalContainmentReturn(ret, parameter) and
+      call.getMethod() = ret.getEnclosingCallable() and
+      n1.asExpr() = call.getArgument(parameter.getPosition()) and
+      n2.asExpr() = call
+    )
+  }
+}
+
 abstract private class PathGuard extends Guard {
   abstract Expr getCheckedExpr();
 }
