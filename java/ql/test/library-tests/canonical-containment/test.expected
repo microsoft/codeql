@@ -1,8 +1,0 @@
-| AncestorLoop.java:49:18:49:21 | file | Unexpected result: hasTaintFlow |
-| AncestorLoop.java:50:14:50:45 | whileLoop(...) | Unexpected result: hasTaintFlow |
-| AncestorLoop.java:51:14:51:68 | genericLoop(...) | Unexpected result: hasTaintFlow |
-| AncestorLoop.java:53:14:53:49 | apply(...) | Unexpected result: hasTaintFlow |
-| AncestorLoop.java:57:56:57:72 | // $ hasTaintFlow | Missing result: hasTaintFlow |
-| AncestorLoop.java:59:55:59:71 | // $ hasTaintFlow | Missing result: hasTaintFlow |
-| AncestorLoop.java:60:78:60:94 | // $ hasTaintFlow | Missing result: hasTaintFlow |
-| AncestorLoop.java:62:59:62:75 | // $ hasTaintFlow | Missing result: hasTaintFlow |
