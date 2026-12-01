@@ -1,2 +1,0 @@
-| DirectParent.java:34:18:34:21 | file | Unexpected result: hasTaintFlow |
-| DirectParent.java:37:18:37:22 | other | Unexpected result: hasTaintFlow |
