@@ -102,6 +102,51 @@ private predicate canonicalParentGuard(
 }
 
 /**
+ * Holds if `parent` reads a loop phi initialized to the parent of `candidate`
+ * and updated only by taking its own parent. Every phi input must be accounted
+ * for: an existential may-flow path through a loop is not sufficient.
+ */
+private predicate canonicalAncestor(Expr parent, CanonicalFileCall candidate) {
+  exists(
+    SsaPhiDefinition phi, SsaExplicitWrite init, SsaExplicitWrite update, MethodCall firstParent,
+    MethodCall nextParent
+  |
+    parent = phi.getARead() and
+    phi.getSourceVariable().getVariable() instanceof LocalScopeVariable and
+    init.getSourceVariable() = phi.getSourceVariable() and
+    update.getSourceVariable() = phi.getSourceVariable() and
+    init = phi.getAnInput() and
+    update = phi.getAnInput() and
+    init != update and
+    forall(SsaDefinition input | input = phi.getAnInput() | input = [init, update]) and
+    init.getDefiningExpr().(VariableAssign).getSource() = firstParent and
+    firstParent.getMethod().hasQualifiedName("java.io", "File", "getParentFile") and
+    readsFileValue(firstParent.getQualifier(), candidate) and
+    update.getDefiningExpr().(VariableAssign).getSource() = nextParent and
+    nextParent.getMethod().hasQualifiedName("java.io", "File", "getParentFile") and
+    nextParent.getQualifier() = phi.getARead()
+  )
+}
+
+/**
+ * Holds if `guard` compares a canonical ancestor of `candidate` to `directory`.
+ */
+private predicate canonicalAncestorGuard(
+  Guard guard, CanonicalFileCall candidate, CanonicalFileCall directory
+) {
+  exists(MethodCall equals, Expr parent, Expr allowed |
+    guard = equals and
+    equals.getMethod().hasQualifiedName("java.io", "File", "equals") and
+    canonicalAncestor(parent, candidate) and
+    readsFileValue(allowed, directory)
+  |
+    equals.getQualifier() = parent and equals.getArgument(0) = allowed
+    or
+    equals.getQualifier() = allowed and equals.getArgument(0) = parent
+  )
+}
+
+/**
  * Holds if `ret` returns the unchanged canonical candidate on a successful containment check.
  * Only static helpers with a directory parameter are modeled. In particular, we do not
  * assume that an arbitrary expression producing the allowed directory is trusted.
@@ -112,7 +157,11 @@ private predicate canonicalContainmentReturn(ReturnStmt ret, Parameter directory
     helper.isStatic() and
     containmentDirectory(directory, helper, directoryParameter) and
     readsFileValue(ret.getExpr(), candidate) and
-    canonicalParentGuard(guard, candidate, directory) and
+    (
+      canonicalParentGuard(guard, candidate, directory)
+      or
+      canonicalAncestorGuard(guard, candidate, directory)
+    ) and
     guard.controls(ret.getBasicBlock(), true)
   )
 }
@@ -133,7 +182,7 @@ private class ContainmentDirectoryTaintStep extends AdditionalTaintStep {
   override predicate step(DataFlow::Node n1, DataFlow::Node n2) {
     exists(ReturnStmt ret, Parameter parameter, MethodCall call |
       canonicalContainmentReturn(ret, parameter) and
-      call.getMethod() = ret.getEnclosingCallable() and
+      call.getMethod().getSourceDeclaration() = ret.getEnclosingCallable() and
       n1.asExpr() = call.getArgument(parameter.getPosition()) and
       n2.asExpr() = call
     )
