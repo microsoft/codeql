@@ -50,6 +50,17 @@ module InsecureRandomness {
     }
   }
 
+  /** A predictable value read from `System.Environment.TickCount` or `TickCount64`. */
+  class EnvironmentTickCountSource extends Source {
+    EnvironmentTickCountSource() {
+      this =
+        API::getTopLevelMember("system")
+            .getMember("environment")
+            .getMember(["tickcount", "tickcount64"])
+            .asSource()
+    }
+  }
+
   /** Assignment to .Key or .IV on an object. */
   class CryptoKeyIvAssignmentSink extends Sink {
     CryptoKeyIvAssignmentSink() {

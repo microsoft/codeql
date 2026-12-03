@@ -20,4 +20,5 @@ extensions:
       pack: microsoft/powershell-all
       extensible: summaryModel
     data:
+      - ["system.bitconverter!", "Method[getbytes]", "Argument[0]", "ReturnValue", "taint"]
       - ["system.convert!", "Method[frombase64string]", "Argument[0]", "ReturnValue", "taint"]
