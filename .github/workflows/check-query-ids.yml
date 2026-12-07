@@ -1,10 +1,13 @@
 name: Check query IDs
 
 on:
-  pull_request:
+  # Private reference access requires trusted base-branch code, including for forks.
+  # Never check out or execute PR code in this workflow.
+  pull_request_target:
     paths:
       - "**/src/**/*.ql"
       - misc/scripts/check-query-ids.py
+      - misc/scripts/test_check_query_ids.py
       - .github/workflows/check-query-ids.yml
     branches:
       - main
@@ -13,12 +16,68 @@ on:
 
 permissions:
   contents: read
+  statuses: write
 
 jobs:
   check:
     name: Check query IDs
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the trusted query ID checker
+        run: python3 -m unittest discover -s misc/scripts -p test_check_query_ids.py
+      - name: Require private reference access
+        env:
+          REFERENCE_TOKEN: ${{ secrets.CODEQL_QUERIES_READ_TOKEN }}
+        run: |
+          if [ -z "$REFERENCE_TOKEN" ]; then
+            echo "::error::Configure CODEQL_QUERIES_READ_TOKEN with read-only access to ciso/codeql-queries on msft.ghe.com."
+            exit 1
+          fi
+      - name: Fetch private reference queries
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          github-server-url: https://msft.ghe.com
+          repository: ciso/codeql-queries
+          ref: master
+          token: ${{ secrets.CODEQL_QUERIES_READ_TOKEN }}
+          path: private-reference
+          sparse-checkout: src/queries
+          persist-credentials: false
+      - name: Fetch PR objects without checking them out
+        if: github.event_name == 'pull_request_target'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git fetch --no-tags origin "$HEAD_SHA"
       - name: Check for duplicate query IDs
-        run: python3 misc/scripts/check-query-ids.py
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          args=(--ref "$HEAD_SHA" --reference-repo private-reference)
+          if [ "$EVENT_NAME" = pull_request_target ]; then
+            args+=(--base "$BASE_SHA")
+          fi
+          python3 misc/scripts/check-query-ids.py "${args[@]}"
+      - name: Report result on the PR head
+        if: always() && github.event_name == 'pull_request_target'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RESULT: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          state=failure
+          if [ "$RESULT" = success ]; then state=success; fi
+          gh api --method POST "repos/$REPOSITORY/statuses/$HEAD_SHA" \
+            -f state="$state" \
+            -f context="Check query IDs (cross-repository)" \
+            -f description="Query ID uniqueness against both CodeQL repositories" \
+            -f target_url="$RUN_URL"
