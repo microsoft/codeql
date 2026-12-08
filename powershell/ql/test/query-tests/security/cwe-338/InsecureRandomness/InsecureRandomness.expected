@@ -26,6 +26,16 @@ edges
 | test.ps1:38:9:38:30 | Call to new | test.ps1:38:1:38:5 | rng3 | provenance |  |
 | test.ps1:40:1:40:5 | rng3 | test.ps1:40:17:40:24 | [post] aesKey2 | provenance | MaD:134 |
 | test.ps1:40:17:40:24 | [post] aesKey2 | test.ps1:42:13:42:20 | aesKey2 | provenance |  |
+| test.ps1:102:1:102:8 | tickKey | test.ps1:104:16:104:23 | tickKey | provenance |  |
+| test.ps1:102:12:102:68 | Call to getbytes | test.ps1:102:1:102:8 | tickKey | provenance |  |
+| test.ps1:102:37:102:67 | tickcount | test.ps1:102:12:102:68 | Call to getbytes | provenance | MaD:142 |
+| test.ps1:106:1:106:10 | tickToken | test.ps1:108:33:108:51 | Bearer $tickToken | provenance |  |
+| test.ps1:106:14:106:46 | tickcount64 | test.ps1:106:1:106:10 | tickToken | provenance |  |
+| test.ps1:110:1:110:7 | tickIv | test.ps1:111:15:111:21 | tickIv | provenance |  |
+| test.ps1:110:11:110:62 | Call to getbytes | test.ps1:110:1:110:7 | tickIv | provenance |  |
+| test.ps1:110:36:110:61 | tickcount64 | test.ps1:110:11:110:62 | Call to getbytes | provenance | MaD:142 |
+| test.ps1:113:1:113:13 | tickPassword | test.ps1:114:24:114:38 | $tickPassword | provenance |  |
+| test.ps1:113:17:113:47 | tickcount | test.ps1:113:1:113:13 | tickPassword | provenance |  |
 nodes
 | test.ps1:6:1:6:5 | weak | semmle.label | weak |
 | test.ps1:6:9:6:32 | Call to new-object | semmle.label | Call to new-object |
@@ -60,6 +70,20 @@ nodes
 | test.ps1:40:1:40:5 | rng3 | semmle.label | rng3 |
 | test.ps1:40:17:40:24 | [post] aesKey2 | semmle.label | [post] aesKey2 |
 | test.ps1:42:13:42:20 | aesKey2 | semmle.label | aesKey2 |
+| test.ps1:102:1:102:8 | tickKey | semmle.label | tickKey |
+| test.ps1:102:12:102:68 | Call to getbytes | semmle.label | Call to getbytes |
+| test.ps1:102:37:102:67 | tickcount | semmle.label | tickcount |
+| test.ps1:104:16:104:23 | tickKey | semmle.label | tickKey |
+| test.ps1:106:1:106:10 | tickToken | semmle.label | tickToken |
+| test.ps1:106:14:106:46 | tickcount64 | semmle.label | tickcount64 |
+| test.ps1:108:33:108:51 | Bearer $tickToken | semmle.label | Bearer $tickToken |
+| test.ps1:110:1:110:7 | tickIv | semmle.label | tickIv |
+| test.ps1:110:11:110:62 | Call to getbytes | semmle.label | Call to getbytes |
+| test.ps1:110:36:110:61 | tickcount64 | semmle.label | tickcount64 |
+| test.ps1:111:15:111:21 | tickIv | semmle.label | tickIv |
+| test.ps1:113:1:113:13 | tickPassword | semmle.label | tickPassword |
+| test.ps1:113:17:113:47 | tickcount | semmle.label | tickcount |
+| test.ps1:114:24:114:38 | $tickPassword | semmle.label | $tickPassword |
 subpaths
 #select
 | test.ps1:12:12:12:20 | keyBytes | test.ps1:6:9:6:32 | Call to new-object | test.ps1:12:12:12:20 | keyBytes | Insecure random value flows to a cryptographic key or IV from $@. | test.ps1:6:9:6:32 | Call to new-object | this insecure random source |
@@ -69,3 +93,7 @@ subpaths
 | test.ps1:29:37:29:44 | tempPwd | test.ps1:28:13:28:41 | Call to get-random | test.ps1:29:37:29:44 | tempPwd | Insecure random value flows to a secure string conversion from $@. | test.ps1:28:13:28:41 | Call to get-random | this insecure random source |
 | test.ps1:35:33:35:52 | Bearer $tokenValue | test.ps1:33:15:33:43 | Call to get-random | test.ps1:35:33:35:52 | Bearer $tokenValue | Insecure random value flows to an HTTP header from $@. | test.ps1:33:15:33:43 | Call to get-random | this insecure random source |
 | test.ps1:42:13:42:20 | aesKey2 | test.ps1:38:9:38:30 | Call to new | test.ps1:42:13:42:20 | aesKey2 | Insecure random value flows to a cryptographic key or IV from $@. | test.ps1:38:9:38:30 | Call to new | this insecure random source |
+| test.ps1:104:16:104:23 | tickKey | test.ps1:102:37:102:67 | tickcount | test.ps1:104:16:104:23 | tickKey | Insecure random value flows to a cryptographic key or IV from $@. | test.ps1:102:37:102:67 | tickcount | this insecure random source |
+| test.ps1:108:33:108:51 | Bearer $tickToken | test.ps1:106:14:106:46 | tickcount64 | test.ps1:108:33:108:51 | Bearer $tickToken | Insecure random value flows to an HTTP header from $@. | test.ps1:106:14:106:46 | tickcount64 | this insecure random source |
+| test.ps1:111:15:111:21 | tickIv | test.ps1:110:36:110:61 | tickcount64 | test.ps1:111:15:111:21 | tickIv | Insecure random value flows to a cryptographic key or IV from $@. | test.ps1:110:36:110:61 | tickcount64 | this insecure random source |
+| test.ps1:114:24:114:38 | $tickPassword | test.ps1:113:17:113:47 | tickcount | test.ps1:114:24:114:38 | $tickPassword | Insecure random value flows to a secure string conversion from $@. | test.ps1:113:17:113:47 | tickcount | this insecure random source |

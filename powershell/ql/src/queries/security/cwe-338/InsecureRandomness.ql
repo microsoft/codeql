@@ -1,6 +1,6 @@
 /**
  * @name Use of insecure random number generator in security-sensitive context
- * @description Using non-cryptographic random number generators such as Get-Random or System.Random
+ * @description Using non-cryptographic random number generators or predictable tick counts
  *              for security-sensitive operations can compromise security.
  * @kind path-problem
  * @problem.severity error

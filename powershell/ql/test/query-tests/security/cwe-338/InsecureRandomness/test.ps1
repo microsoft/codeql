@@ -97,3 +97,28 @@ $goodAesKey2 = New-Object byte[] 32
 $goodRng.GetBytes($goodAesKey2)
 $goodAes2 = [System.Security.Cryptography.Aes]::Create()
 $goodAes2.Key = $goodAesKey2 # GOOD
+
+# --- Tick counts are predictable, not cryptographic randomness ---
+$tickKey = [BitConverter]::GetBytes([System.Environment]::TickCount)
+$tickAes = [System.Security.Cryptography.Aes]::Create()
+$tickAes.Key = $tickKey # BAD
+
+$tickToken = [System.Environment]::TickCount64
+Invoke-RestMethod -Uri "https://api.example.com/data" `
+    -Headers @{ Authorization = "Bearer $tickToken" } # BAD
+
+$tickIv = [BitConverter]::GetBytes([environment]::tIcKcOuNt64)
+$tickAes.IV = $tickIv # BAD
+
+$tickPassword = [System.Environment]::TickCount
+ConvertTo-SecureString "$tickPassword" -AsPlainText -Force # BAD
+
+# --- Non-security uses and unrelated members are not randomness sources ---
+$start = [System.Environment]::TickCount64
+Write-Output "Elapsed: $([System.Environment]::TickCount64 - $start)" # GOOD
+
+$otherTick = [Example.Clock]::TickCount
+ConvertTo-SecureString "$otherTick" -AsPlainText -Force # GOOD
+
+$processorCount = [System.Environment]::ProcessorCount
+ConvertTo-SecureString "$processorCount" -AsPlainText -Force # GOOD
