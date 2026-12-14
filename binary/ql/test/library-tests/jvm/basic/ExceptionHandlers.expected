@@ -1,0 +1,2 @@
+| testpackage.SimpleClass.exceptionTest | 0 | 10 | 10 | java.lang.IllegalStateException |
+| testpackage.SimpleClass.exceptionTest | 0 | 21 | 32 |  |

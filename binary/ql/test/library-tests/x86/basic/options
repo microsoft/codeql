@@ -1,0 +1,1 @@
+binary-test-compile: cl /nologo /O1 /Brepro /Foout\ /Feout\test.exe main.c /link /Brepro /INCREMENTAL:NO

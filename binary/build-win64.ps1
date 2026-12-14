@@ -9,6 +9,12 @@ param (
   [Parameter(ParameterSetName = 'cilInit')]
   [switch]$cil,
 
+  [Parameter(ParameterSetName = 'jvm')]
+  [switch]$jvm,
+
+  [Parameter(ParameterSetName = 'qltest')]
+  [switch]$qltest,
+
   [Parameter(Mandatory=$true, ParameterSetName = 'x86Init')]
   [Parameter(Mandatory=$true, ParameterSetName = 'cilInit')]
   [switch]$init,
@@ -17,6 +23,8 @@ param (
   [Parameter(Mandatory=$true, ParameterSetName = 'cil')]
   [Parameter(Mandatory=$true, ParameterSetName = 'x86Init')]
   [Parameter(Mandatory=$true, ParameterSetName = 'cilInit')]
+  [Parameter(Mandatory=$true, ParameterSetName = 'jvm')]
+  [Parameter(Mandatory=$true, ParameterSetName = 'qltest')]
   [string]$cliFolder,
 
   [Parameter(Mandatory = $true, ParameterSetName = 'x86Clean')]
@@ -116,13 +124,24 @@ function x86 {
     $binaryFolder = Join-Path -Path $cliFolder -ChildPath "binary"
     New-Item -ItemType Directory -Force -Path $binaryFolder
     Copy-Item -Path "$PSScriptRoot/extractor/x86/codeql-extractor.yml" -Destination $binaryFolder -Force
-    Copy-Item -Path "$PSScriptRoot/downgrades" -Destination $binaryFolder -Recurse -Force
+    if (Test-Path "$PSScriptRoot/downgrades") {
+      Copy-Item -Path "$PSScriptRoot/downgrades" -Destination $binaryFolder -Recurse -Force
+    }
     $qlLibFolder = Join-Path -Path "$PSScriptRoot/ql" -ChildPath "lib"
     Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme") -Destination $binaryFolder -Force
     Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme.stats") -Destination $binaryFolder -Force
     Copy-Item -Path "$PSScriptRoot/tools/x86/*" -Destination (Join-Path $binaryFolder "tools") -Recurse -Force
     Copy-Item -Path "$PSScriptRoot/extractor/x86/extractor.exe" -Destination $toolsWin64Folder/extractor.exe
   }
+}
+
+# Copies a self-contained extractor build into the binary pack's tools folder, where the qltest
+# driver finds it (see ql/test/README.md). The extractors and the driver share this folder, so they
+# must be built with the same .NET SDK to have identical copies of the .NET runtime.
+function install-into-binary-pack($toolsFolder) {
+  $binaryToolsFolder = Join-Path (Join-Path (Join-Path $cliFolder "binary") "tools") "win64"
+  New-Item -ItemType Directory -Force -Path $binaryToolsFolder
+  Copy-Item -Path "$toolsFolder/*" -Destination $binaryToolsFolder -Recurse -Force
 }
 
 function cil {
@@ -141,11 +160,62 @@ function cil {
   $cilFolder = Join-Path -Path $cliFolder -ChildPath "cil"
   New-Item -ItemType Directory -Force -Path $cilFolder
   Copy-Item -Path "$PSScriptRoot/extractor/cil/codeql-extractor.yml" -Destination $cilFolder -Force
-  Copy-Item -Path "$PSScriptRoot/downgrades" -Destination $cilFolder -Recurse -Force
+  if (Test-Path "$PSScriptRoot/downgrades") {
+    Copy-Item -Path "$PSScriptRoot/downgrades" -Destination $cilFolder -Recurse -Force
+  }
   $qlLibFolder = Join-Path -Path "$PSScriptRoot/ql" -ChildPath "lib"
   Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme") -Destination $cilFolder -Force
   Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme.stats") -Destination $cilFolder -Force
   Copy-Item -Path "$PSScriptRoot/tools/cil/*" -Destination (Join-Path $cilFolder "tools") -Recurse -Force
+
+  install-into-binary-pack $toolsWin64Folder
+}
+
+function jvm {
+  Push-Location extractor/jvm
+  $toolsWin64Folder = Join-Path (Join-Path (Join-Path $cliFolder "jvm") "tools") "win64"
+  dotnet build Semmle.Extraction.Java.ByteCode -o $toolsWin64Folder -c Release --self-contained
+  if ($LASTEXITCODE -ne 0) {
+      Write-Host "Build failed"
+      Pop-Location
+      exit 1
+  }
+
+  Pop-Location
+
+  $jvmFolder = Join-Path -Path $cliFolder -ChildPath "jvm"
+  New-Item -ItemType Directory -Force -Path (Join-Path $jvmFolder "tools")
+  Copy-Item -Path "$PSScriptRoot/extractor/jvm/codeql-extractor.yml" -Destination $jvmFolder -Force
+  $qlLibFolder = Join-Path -Path "$PSScriptRoot/ql" -ChildPath "lib"
+  Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme") -Destination $jvmFolder -Force
+  Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme.stats") -Destination $jvmFolder -Force
+  Copy-Item -Path "$PSScriptRoot/tools/jvm/*" -Destination (Join-Path $jvmFolder "tools") -Recurse -Force
+
+  install-into-binary-pack $toolsWin64Folder
+}
+
+# Builds the qltest driver that `codeql test run` uses for the tests in ql/test (see
+# ql/test/README.md), together with the binary pack's metadata and hook scripts. The extractors for
+# the tests are installed into the same pack by the corresponding build options.
+function qltest {
+  Push-Location extractor/qltest
+  $toolsWin64Folder = Join-Path (Join-Path (Join-Path $cliFolder "binary") "tools") "win64"
+  dotnet build Semmle.Extraction.Binary.QlTest -o $toolsWin64Folder -c Release --self-contained
+  if ($LASTEXITCODE -ne 0) {
+      Write-Host "Build failed"
+      Pop-Location
+      exit 1
+  }
+
+  Pop-Location
+
+  $binaryFolder = Join-Path -Path $cliFolder -ChildPath "binary"
+  New-Item -ItemType Directory -Force -Path (Join-Path $binaryFolder "tools")
+  Copy-Item -Path "$PSScriptRoot/extractor/x86/codeql-extractor.yml" -Destination $binaryFolder -Force
+  $qlLibFolder = Join-Path -Path "$PSScriptRoot/ql" -ChildPath "lib"
+  Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme") -Destination $binaryFolder -Force
+  Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme.stats") -Destination $binaryFolder -Force
+  Copy-Item -Path "$PSScriptRoot/tools/x86/*" -Destination (Join-Path $binaryFolder "tools") -Recurse -Force
 }
 
 if($x86) {
@@ -154,4 +224,12 @@ if($x86) {
 
 if($cil) {
   cil
+}
+
+if($jvm) {
+  jvm
+}
+
+if($qltest) {
+  qltest
 }

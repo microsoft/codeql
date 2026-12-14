@@ -1,0 +1,9 @@
+name: microsoft/binary-tests
+version: 0.0.0
+groups: [binary, test]
+dependencies:
+  microsoft/binary-all: ${workspace}
+  binary/vulnerable-calls: ${workspace}
+extractor: binary
+tests: .
+warnOnImplicitThis: true

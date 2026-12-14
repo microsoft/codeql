@@ -1,0 +1,9 @@
+| 0 | ldc.i4.5 (SimpleMethod: 0) |
+| 1 | ldc.i4.0 (SimpleMethod: 1) |
+| 2 | ble.s (SimpleMethod: 2) |
+| 4 | ldstr (SimpleMethod: 4) |
+| 9 | call (SimpleMethod: 9) |
+| 14 | ret (SimpleMethod: 14) |
+| 15 | ldstr (SimpleMethod: 15) |
+| 20 | call (SimpleMethod: 20) |
+| 25 | ret (SimpleMethod: 25) |
