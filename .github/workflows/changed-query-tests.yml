@@ -45,10 +45,20 @@ jobs:
         if: steps.tests.outputs.found == 'true'
         uses: ./.github/actions/fetch-codeql
 
+      - name: Prepare binary tests
+        if: steps.tests.outputs.found == 'true'
+        uses: ./.github/actions/prepare-binary-tests
+        with:
+          test-list: ${{ runner.temp }}/query-tests.txt
+
       - name: Run corresponding tests
         if: steps.tests.outputs.found == 'true'
         env:
           TEST_LIST: ${{ runner.temp }}/query-tests.txt
         run: |
           mapfile -t tests < "$TEST_LIST"
+          if [ "${#tests[@]}" -eq 0 ]; then
+            echo "No tests left to run."
+            exit 0
+          fi
           codeql test run --threads=0 --search-path "$GITHUB_WORKSPACE" -- "${tests[@]}"

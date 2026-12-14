@@ -34,6 +34,16 @@ if [[ ! -f "${SCRIPT_DIR}/build-win64.ps1" ]]; then
   exit 1
 fi
 
+# The CodeQL platform name, which is used for the extractor packs' tools/<platform> folders.
+case "$(uname -s)" in
+  Darwin) PLATFORM=osx64 ;;
+  Linux) PLATFORM=linux64 ;;
+  *)
+    echo "Error: Unsupported operating system: $(uname -s)"
+    exit 1
+    ;;
+esac
+
 # Parse arguments
 BUILD_CIL=false
 BUILD_X86=false
@@ -106,13 +116,13 @@ fi
 # driver finds it (see ql/test/README.md). The extractors and the driver share this folder, so they
 # must be built with the same .NET SDK to have identical copies of the .NET runtime.
 install_into_binary_pack() {
-  local binary_tools_folder="${CLI_FOLDER}/binary/tools/osx64"
+  local binary_tools_folder="${CLI_FOLDER}/binary/tools/${PLATFORM}"
   mkdir -p "${binary_tools_folder}"
   cp -R "$1/." "${binary_tools_folder}/"
 }
 
 build_cil() {
-  local tools_folder="${CLI_FOLDER}/cil/tools/osx64"
+  local tools_folder="${CLI_FOLDER}/cil/tools/${PLATFORM}"
   local cil_folder="${CLI_FOLDER}/cil"
 
   pushd "${SCRIPT_DIR}/extractor/cil" > /dev/null
@@ -202,7 +212,7 @@ init_x86() {
 
 # Execute requested builds
 build_jvm() {
-  local tools_folder="${CLI_FOLDER}/jvm/tools/osx64"
+  local tools_folder="${CLI_FOLDER}/jvm/tools/${PLATFORM}"
   local jvm_folder="${CLI_FOLDER}/jvm"
 
   pushd "${SCRIPT_DIR}/extractor/jvm" > /dev/null
@@ -233,7 +243,7 @@ clean_jvm() {
 # are installed into the same pack by the corresponding build options.
 build_qltest() {
   local binary_folder="${CLI_FOLDER}/binary"
-  local tools_folder="${binary_folder}/tools/osx64"
+  local tools_folder="${binary_folder}/tools/${PLATFORM}"
 
   pushd "${SCRIPT_DIR}/extractor/qltest" > /dev/null
   dotnet build Semmle.Extraction.Binary.QlTest -o "${tools_folder}" -c Release --self-contained

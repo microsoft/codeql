@@ -41,8 +41,8 @@ A test directory contains sources for exactly one extractor.
    - `-cil`: the CIL extractor
    - `-jvm`: the JVM extractor
 
-   Use `binary/build-macos.sh` on macOS and `binary/build-win64.ps1` on Windows, each option with
-   `-cliFolder <cli>`. All extractors are installed into the `binary` pack's `tools/<platform>`
+   Use `binary/build-macos.sh` on macOS and Linux, and `binary/build-win64.ps1` on Windows, each
+   option with `-cliFolder <cli>`. All extractors are installed into the `binary` pack's `tools/<platform>`
    folder, where the test driver finds them. (`-cil` and `-jvm` also build the standalone `cil` and
    `jvm` packs.) Build them all with the same .NET SDK, as they share one copy of the .NET runtime
    there.
@@ -52,6 +52,12 @@ A test directory contains sources for exactly one extractor.
    `.expected` files.
 
 If the `binary` pack is not in the CLI folder, pass its parent folder with `--search-path`.
+
+On pull requests, the "Run tests for changed queries" workflow
+(`.github/workflows/changed-query-tests.yml`) runs the tests affected by a change. When those
+include binary tests, its `prepare-binary-tests` action (`.github/actions/prepare-binary-tests`)
+builds the `binary` pack with `-qltest -cil -jvm` first. The workflow runs on Linux, so the action
+skips x86 tests (those in an `x86` directory), which need Windows.
 
 ## The `options` file
 
