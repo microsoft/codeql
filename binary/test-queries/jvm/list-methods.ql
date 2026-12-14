@@ -5,8 +5,8 @@
  * @id jvm/list-methods
  */
 
-import semmle.code.binary.ast.internal.JvmInstructions
+import semmle.code.binary.ast.internal.Jvm.Instruction as Jvm
 
-from JvmMethod m
+from Jvm::Method m
 select m.getDeclaringType().getFullName() as className, m.getName() as methodName,
   m.getFullyQualifiedName() as fullyQualified

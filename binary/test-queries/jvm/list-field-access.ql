@@ -5,9 +5,9 @@
  * @id jvm/list-field-access
  */
 
-import semmle.code.binary.ast.internal.JvmInstructions
+import semmle.code.binary.ast.internal.Jvm.Instruction as Jvm
 
-from JvmFieldAccess access
+from Jvm::FieldAccess access
 select access.getEnclosingMethod().getFullyQualifiedName() as method,
   access.getMnemonic() as accessType, access.getFieldClassName() as fieldClass,
   access.getFieldName() as fieldName, access.getFieldDescriptor() as descriptor

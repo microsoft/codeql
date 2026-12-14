@@ -1,19 +1,17 @@
 private import Opcode
 private import codeql.util.Boolean
-private import semmle.code.binary.ast.internal.CilInstructions
-private import semmle.code.binary.ast.internal.X86Instructions
-private import semmle.code.binary.ast.internal.JvmInstructions
+private import semmle.code.binary.ast.internal.Instructions
 
 newtype LocalVariableTag =
   CmpRegisterTag() or
-  X86RegisterTag(X86Register r) or
-  StlocVarTag(int index) { any(CilStoreLocal stloc).getLocalVariableIndex() = index } or
-  CilParameterVarTag(int index) { any(CilParameter p).getIndex() = index } or
+  X86RegisterTag(X86::Register r) or
+  StlocVarTag(int index) { any(Cil::StoreLocal stloc).getLocalVariableIndex() = index } or
+  CilParameterVarTag(int index) { any(Cil::Parameter p).getIndex() = index } or
   JvmLocalVarTag(int index) {
-    any(JvmLoadLocal load).getLocalVariableIndex() = index or
-    any(JvmStoreLocal store).getLocalVariableIndex() = index
+    any(Jvm::LoadLocal load).getLocalVariableIndex() = index or
+    any(Jvm::StoreLocal store).getLocalVariableIndex() = index
   } or
-  JvmParameterVarTag(int index) { any(JvmParameter p).getSlotIndex() = index }
+  JvmParameterVarTag(int index) { any(Jvm::Parameter p).getSlotIndex() = index }
 
 string stringOfLocalVariableTag(LocalVariableTag tag) {
   tag = CmpRegisterTag() and
@@ -24,7 +22,7 @@ string stringOfLocalVariableTag(LocalVariableTag tag) {
     result = "stloc_" + index.toString()
   )
   or
-  exists(X86Register r |
+  exists(X86::Register r |
     tag = X86RegisterTag(r) and
     result = r.toString()
   )

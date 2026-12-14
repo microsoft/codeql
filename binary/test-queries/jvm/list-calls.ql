@@ -5,9 +5,9 @@
  * @id jvm/list-calls
  */
 
-import semmle.code.binary.ast.internal.JvmInstructions
+import semmle.code.binary.ast.internal.Jvm.Instruction as Jvm
 
-from JvmInvoke invoke
+from Jvm::Invoke invoke
 select invoke.getEnclosingMethod().getFullyQualifiedName() as caller,
   invoke.getMnemonic() as invokeType, invoke.getCallTarget() as target,
   invoke.getNumberOfArguments() as argCount

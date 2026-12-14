@@ -5,8 +5,8 @@
  * @id jvm/trace-branches
  */
 
-import semmle.code.binary.ast.internal.JvmInstructions
+import semmle.code.binary.ast.internal.Jvm.Instruction as Jvm
 
-from JvmBranch branch
+from Jvm::Branch branch
 select branch.getEnclosingMethod().getFullyQualifiedName() as method, branch.getOffset() as offset,
   branch.getMnemonic() as branchType, branch.getBranchTarget() as targetOffset

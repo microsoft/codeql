@@ -3,12 +3,12 @@ private import binary
 /**
  * A JVM field.
  */
-class JvmField extends @field {
+class Field extends @field {
   string toString() { result = this.getName() }
 
   string getName() { fields(this, result, _) }
 
-  JvmType getDeclaringType() { fields(this, _, result) }
+  Type getDeclaringType() { fields(this, _, result) }
 
   Location getLocation() { none() }
 }
@@ -16,7 +16,7 @@ class JvmField extends @field {
 /**
  * A JVM type (class, interface, enum, etc.).
  */
-class JvmType extends @type {
+class Type extends @type {
   string toString() { result = this.getName() }
 
   /** Gets the full name of this type (e.g., "java.lang.String"). */
@@ -29,10 +29,10 @@ class JvmType extends @type {
   string getName() { types(this, _, _, result) }
 
   /** Gets a method declared in this type. */
-  JvmMethod getAMethod() { result.getDeclaringType() = this }
+  Method getAMethod() { result.getDeclaringType() = this }
 
   /** Gets a field declared by this type. */
-  JvmField getAField() { result.getDeclaringType() = this }
+  Field getAField() { result.getDeclaringType() = this }
 
   Location getLocation() { none() }
 }
@@ -40,10 +40,10 @@ class JvmType extends @type {
 /**
  * A JVM method parameter.
  */
-class JvmParameter instanceof @jvm_parameter {
+class Parameter instanceof @jvm_parameter {
   string toString() { result = this.getName() }
 
-  JvmMethod getMethod() { jvm_parameter(this, result, _, _, _) }
+  Method getMethod() { jvm_parameter(this, result, _, _, _) }
 
   int getSlotIndex() { jvm_parameter(this, _, result, _, _) }
 
@@ -57,7 +57,7 @@ class JvmParameter instanceof @jvm_parameter {
 /**
  * A JVM method.
  */
-class JvmMethod extends @method {
+class Method extends @method {
   string getName() { methods(this, result, _, _) }
 
   string toString() { result = this.getName() }
@@ -69,20 +69,20 @@ class JvmMethod extends @method {
 
   predicate isVoid() { this.getSignature().matches("%)V") }
 
-  JvmInstruction getAnInstruction() { jvm_instruction_method(result, this) }
+  Instruction getAnInstruction() { jvm_instruction_method(result, this) }
 
-  JvmInstruction getInstruction(int i) { jvm_instruction_parent(result, i, this) }
+  Instruction getInstruction(int i) { jvm_instruction_parent(result, i, this) }
 
   string getFullyQualifiedName() {
     result = this.getDeclaringType().getFullName() + "." + this.getName()
   }
 
-  JvmParameter getParameter(int i) {
+  Parameter getParameter(int i) {
     result.getMethod() = this and
     result.getSlotIndex() = i
   }
 
-  JvmType getDeclaringType() { methods(this, _, _, result) }
+  Type getDeclaringType() { methods(this, _, _, result) }
 
   Location getLocation() { none() }
 
@@ -127,18 +127,18 @@ class JvmMethod extends @method {
 }
 
 pragma[nomagic]
-private predicate hasMethodAndOffset(JvmMethod m, int offset, JvmInstruction instr) {
+private predicate hasMethodAndOffset(Method m, int offset, Instruction instr) {
   instr.getEnclosingMethod() = m and
   instr.getOffset() = offset
 }
 
 pragma[nomagic]
-private predicate hasMethodAndIndex(JvmMethod m, int index, JvmInstruction instr) {
+private predicate hasMethodAndIndex(Method m, int index, Instruction instr) {
   m.getInstruction(index) = instr
 }
 
-private predicate isBackEdge(JvmInstruction instr1, JvmInstruction instr2) {
-  exists(JvmMethod m, int index1, int index2 |
+private predicate isBackEdge(Instruction instr1, Instruction instr2) {
+  exists(Method m, int index1, int index2 |
     m.getInstruction(index1) = instr1 and
     m.getInstruction(index2) = instr2 and
     instr1.getASuccessor() = instr2 and
@@ -149,12 +149,12 @@ private predicate isBackEdge(JvmInstruction instr1, JvmInstruction instr2) {
 /**
  * A JVM bytecode instruction.
  */
-class JvmInstruction extends @jvm_instruction {
+class Instruction extends @jvm_instruction {
   string toString() { result = this.getMnemonic() + " (offset: " + this.getOffset() + ")" }
 
   Location getLocation() { none() }
 
-  JvmMethod getEnclosingMethod() { result.getAnInstruction() = this }
+  Method getEnclosingMethod() { result.getAnInstruction() = this }
 
   int getOffset() { jvm_instruction(this, result, _) }
 
@@ -162,18 +162,18 @@ class JvmInstruction extends @jvm_instruction {
 
   string getMnemonic() { result = opcodeToMnemonic(this.getOpcode()) }
 
-  JvmInstruction getAPredecessor() { result.getASuccessor() = this }
+  Instruction getAPredecessor() { result.getASuccessor() = this }
 
-  JvmInstruction getABackwardPredecessor() { result.getAForwardSuccessor() = this }
+  Instruction getABackwardPredecessor() { result.getAForwardSuccessor() = this }
 
-  JvmInstruction getASuccessor() {
-    exists(int offset, JvmMethod m |
+  Instruction getASuccessor() {
+    exists(int offset, Method m |
       hasMethodAndIndex(m, offset, this) and
       hasMethodAndIndex(m, offset + 1, result)
     )
   }
 
-  final JvmInstruction getAForwardSuccessor() {
+  final Instruction getAForwardSuccessor() {
     result = this.getASuccessor() and not isBackEdge(this, result)
   }
 }
@@ -599,406 +599,406 @@ private string opcodeToMnemonic(int opcode) {
 // Instruction Categories
 // ============================================================================
 /** A no-operation instruction. */
-class JvmNop extends @jvm_nop, JvmInstruction { }
+class Nop extends @jvm_nop, Instruction { }
 
 /** Pushes null onto the stack. */
-class JvmAconstNull extends @jvm_aconst_null, JvmLoadConstant { }
+class AconstNull extends @jvm_aconst_null, LoadConstant { }
 
 // Load local variable instructions (abstract base classes)
 /** An instruction that loads a local variable onto the stack. */
-abstract class JvmLoadLocal extends JvmInstruction {
+abstract class LoadLocal extends Instruction {
   abstract int getLocalVariableIndex();
 }
 
 /** An instruction that stores a value into a local variable. */
-abstract class JvmStoreLocal extends JvmInstruction {
+abstract class StoreLocal extends Instruction {
   abstract int getLocalVariableIndex();
 }
 
 // iload variants
-class JvmIload extends @jvm_iload, JvmLoadLocal {
+class Iload extends @jvm_iload, LoadLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmIload0 extends @jvm_iload_0, JvmLoadLocal {
+class Iload0 extends @jvm_iload_0, LoadLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmIload1 extends @jvm_iload_1, JvmLoadLocal {
+class Iload1 extends @jvm_iload_1, LoadLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmIload2 extends @jvm_iload_2, JvmLoadLocal {
+class Iload2 extends @jvm_iload_2, LoadLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmIload3 extends @jvm_iload_3, JvmLoadLocal {
+class Iload3 extends @jvm_iload_3, LoadLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // lload variants
-class JvmLload extends @jvm_lload, JvmLoadLocal {
+class Lload extends @jvm_lload, LoadLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmLload0 extends @jvm_lload_0, JvmLoadLocal {
+class Lload0 extends @jvm_lload_0, LoadLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmLload1 extends @jvm_lload_1, JvmLoadLocal {
+class Lload1 extends @jvm_lload_1, LoadLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmLload2 extends @jvm_lload_2, JvmLoadLocal {
+class Lload2 extends @jvm_lload_2, LoadLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmLload3 extends @jvm_lload_3, JvmLoadLocal {
+class Lload3 extends @jvm_lload_3, LoadLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // fload variants
-class JvmFload extends @jvm_fload, JvmLoadLocal {
+class Fload extends @jvm_fload, LoadLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmFload0 extends @jvm_fload_0, JvmLoadLocal {
+class Fload0 extends @jvm_fload_0, LoadLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmFload1 extends @jvm_fload_1, JvmLoadLocal {
+class Fload1 extends @jvm_fload_1, LoadLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmFload2 extends @jvm_fload_2, JvmLoadLocal {
+class Fload2 extends @jvm_fload_2, LoadLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmFload3 extends @jvm_fload_3, JvmLoadLocal {
+class Fload3 extends @jvm_fload_3, LoadLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // dload variants
-class JvmDload extends @jvm_dload, JvmLoadLocal {
+class Dload extends @jvm_dload, LoadLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmDload0 extends @jvm_dload_0, JvmLoadLocal {
+class Dload0 extends @jvm_dload_0, LoadLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmDload1 extends @jvm_dload_1, JvmLoadLocal {
+class Dload1 extends @jvm_dload_1, LoadLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmDload2 extends @jvm_dload_2, JvmLoadLocal {
+class Dload2 extends @jvm_dload_2, LoadLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmDload3 extends @jvm_dload_3, JvmLoadLocal {
+class Dload3 extends @jvm_dload_3, LoadLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // aload variants
-class JvmAload extends @jvm_aload, JvmLoadLocal {
+class Aload extends @jvm_aload, LoadLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmAload0 extends @jvm_aload_0, JvmLoadLocal {
+class Aload0 extends @jvm_aload_0, LoadLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmAload1 extends @jvm_aload_1, JvmLoadLocal {
+class Aload1 extends @jvm_aload_1, LoadLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmAload2 extends @jvm_aload_2, JvmLoadLocal {
+class Aload2 extends @jvm_aload_2, LoadLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmAload3 extends @jvm_aload_3, JvmLoadLocal {
+class Aload3 extends @jvm_aload_3, LoadLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // istore variants
-class JvmIstore extends @jvm_istore, JvmStoreLocal {
+class Istore extends @jvm_istore, StoreLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmIstore0 extends @jvm_istore_0, JvmStoreLocal {
+class Istore0 extends @jvm_istore_0, StoreLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmIstore1 extends @jvm_istore_1, JvmStoreLocal {
+class Istore1 extends @jvm_istore_1, StoreLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmIstore2 extends @jvm_istore_2, JvmStoreLocal {
+class Istore2 extends @jvm_istore_2, StoreLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmIstore3 extends @jvm_istore_3, JvmStoreLocal {
+class Istore3 extends @jvm_istore_3, StoreLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // lstore variants
-class JvmLstore extends @jvm_lstore, JvmStoreLocal {
+class Lstore extends @jvm_lstore, StoreLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmLstore0 extends @jvm_lstore_0, JvmStoreLocal {
+class Lstore0 extends @jvm_lstore_0, StoreLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmLstore1 extends @jvm_lstore_1, JvmStoreLocal {
+class Lstore1 extends @jvm_lstore_1, StoreLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmLstore2 extends @jvm_lstore_2, JvmStoreLocal {
+class Lstore2 extends @jvm_lstore_2, StoreLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmLstore3 extends @jvm_lstore_3, JvmStoreLocal {
+class Lstore3 extends @jvm_lstore_3, StoreLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // fstore variants
-class JvmFstore extends @jvm_fstore, JvmStoreLocal {
+class Fstore extends @jvm_fstore, StoreLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmFstore0 extends @jvm_fstore_0, JvmStoreLocal {
+class Fstore0 extends @jvm_fstore_0, StoreLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmFstore1 extends @jvm_fstore_1, JvmStoreLocal {
+class Fstore1 extends @jvm_fstore_1, StoreLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmFstore2 extends @jvm_fstore_2, JvmStoreLocal {
+class Fstore2 extends @jvm_fstore_2, StoreLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmFstore3 extends @jvm_fstore_3, JvmStoreLocal {
+class Fstore3 extends @jvm_fstore_3, StoreLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // dstore variants
-class JvmDstore extends @jvm_dstore, JvmStoreLocal {
+class Dstore extends @jvm_dstore, StoreLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmDstore0 extends @jvm_dstore_0, JvmStoreLocal {
+class Dstore0 extends @jvm_dstore_0, StoreLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmDstore1 extends @jvm_dstore_1, JvmStoreLocal {
+class Dstore1 extends @jvm_dstore_1, StoreLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmDstore2 extends @jvm_dstore_2, JvmStoreLocal {
+class Dstore2 extends @jvm_dstore_2, StoreLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmDstore3 extends @jvm_dstore_3, JvmStoreLocal {
+class Dstore3 extends @jvm_dstore_3, StoreLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // astore variants
-class JvmAstore extends @jvm_astore, JvmStoreLocal {
+class Astore extends @jvm_astore, StoreLocal {
   override int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
-class JvmAstore0 extends @jvm_astore_0, JvmStoreLocal {
+class Astore0 extends @jvm_astore_0, StoreLocal {
   override int getLocalVariableIndex() { result = 0 }
 }
 
-class JvmAstore1 extends @jvm_astore_1, JvmStoreLocal {
+class Astore1 extends @jvm_astore_1, StoreLocal {
   override int getLocalVariableIndex() { result = 1 }
 }
 
-class JvmAstore2 extends @jvm_astore_2, JvmStoreLocal {
+class Astore2 extends @jvm_astore_2, StoreLocal {
   override int getLocalVariableIndex() { result = 2 }
 }
 
-class JvmAstore3 extends @jvm_astore_3, JvmStoreLocal {
+class Astore3 extends @jvm_astore_3, StoreLocal {
   override int getLocalVariableIndex() { result = 3 }
 }
 
 // Array load instructions (abstract base)
 /** An instruction that loads an element from an array onto the stack. */
-abstract class JvmArrayLoad extends JvmInstruction { }
+abstract class ArrayLoad extends Instruction { }
 
-class JvmIaload extends @jvm_iaload, JvmArrayLoad { }
+class Iaload extends @jvm_iaload, ArrayLoad { }
 
-class JvmLaload extends @jvm_laload, JvmArrayLoad { }
+class Laload extends @jvm_laload, ArrayLoad { }
 
-class JvmFaload extends @jvm_faload, JvmArrayLoad { }
+class Faload extends @jvm_faload, ArrayLoad { }
 
-class JvmDaload extends @jvm_daload, JvmArrayLoad { }
+class Daload extends @jvm_daload, ArrayLoad { }
 
-class JvmAaload extends @jvm_aaload, JvmArrayLoad { }
+class Aaload extends @jvm_aaload, ArrayLoad { }
 
-class JvmBaload extends @jvm_baload, JvmArrayLoad { }
+class Baload extends @jvm_baload, ArrayLoad { }
 
-class JvmCaload extends @jvm_caload, JvmArrayLoad { }
+class Caload extends @jvm_caload, ArrayLoad { }
 
-class JvmSaload extends @jvm_saload, JvmArrayLoad { }
+class Saload extends @jvm_saload, ArrayLoad { }
 
 // Array store instructions (abstract base)
 /** An instruction that stores a value into an array element. */
-abstract class JvmArrayStore extends JvmInstruction { }
+abstract class ArrayStore extends Instruction { }
 
-class JvmIastore extends @jvm_iastore, JvmArrayStore { }
+class Iastore extends @jvm_iastore, ArrayStore { }
 
-class JvmLastore extends @jvm_lastore, JvmArrayStore { }
+class Lastore extends @jvm_lastore, ArrayStore { }
 
-class JvmFastore extends @jvm_fastore, JvmArrayStore { }
+class Fastore extends @jvm_fastore, ArrayStore { }
 
-class JvmDastore extends @jvm_dastore, JvmArrayStore { }
+class Dastore extends @jvm_dastore, ArrayStore { }
 
-class JvmAastore extends @jvm_aastore, JvmArrayStore { }
+class Aastore extends @jvm_aastore, ArrayStore { }
 
-class JvmBastore extends @jvm_bastore, JvmArrayStore { }
+class Bastore extends @jvm_bastore, ArrayStore { }
 
-class JvmCastore extends @jvm_castore, JvmArrayStore { }
+class Castore extends @jvm_castore, ArrayStore { }
 
-class JvmSastore extends @jvm_sastore, JvmArrayStore { }
+class Sastore extends @jvm_sastore, ArrayStore { }
 
 // Stack manipulation (abstract bases)
 /** An instruction that pops values from the stack without using them. */
-abstract class JvmPopInstruction extends JvmInstruction { }
+abstract class PopInstruction extends Instruction { }
 
 /** An instruction that duplicates values on the stack. */
-abstract class JvmDupInstruction extends JvmInstruction { }
+abstract class DupInstruction extends Instruction { }
 
-class JvmPop extends @jvm_pop, JvmPopInstruction { }
+class Pop extends @jvm_pop, PopInstruction { }
 
-class JvmPop2 extends @jvm_pop2, JvmPopInstruction { }
+class Pop2 extends @jvm_pop2, PopInstruction { }
 
-class JvmDup extends @jvm_dup, JvmDupInstruction { }
+class Dup extends @jvm_dup, DupInstruction { }
 
-class JvmDupX1 extends @jvm_dup_x1, JvmDupInstruction { }
+class DupX1 extends @jvm_dup_x1, DupInstruction { }
 
-class JvmDupX2 extends @jvm_dup_x2, JvmDupInstruction { }
+class DupX2 extends @jvm_dup_x2, DupInstruction { }
 
-class JvmDup2 extends @jvm_dup2, JvmDupInstruction { }
+class Dup2 extends @jvm_dup2, DupInstruction { }
 
-class JvmDup2X1 extends @jvm_dup2_x1, JvmDupInstruction { }
+class Dup2X1 extends @jvm_dup2_x1, DupInstruction { }
 
-class JvmDup2X2 extends @jvm_dup2_x2, JvmDupInstruction { }
+class Dup2X2 extends @jvm_dup2_x2, DupInstruction { }
 
-class JvmSwap extends @jvm_swap, JvmInstruction { }
+class Swap extends @jvm_swap, Instruction { }
 
 // Arithmetic (abstract hierarchy)
 /** An instruction that performs a binary operation on two stack operands. */
-abstract class JvmBinaryInstruction extends JvmInstruction { }
+abstract class BinaryInstruction extends Instruction { }
 
 /** An instruction that performs a unary operation on one stack operand. */
-abstract class JvmUnaryInstruction extends JvmInstruction { }
+abstract class UnaryInstruction extends Instruction { }
 
 /** An arithmetic instruction (add, sub, mul, div, rem). */
-abstract class JvmArithmeticInstruction extends JvmBinaryInstruction { }
+abstract class ArithmeticInstruction extends BinaryInstruction { }
 
 /** An addition instruction. */
-abstract class JvmAddInstruction extends JvmArithmeticInstruction { }
+abstract class AddInstruction extends ArithmeticInstruction { }
 
 /** A subtraction instruction. */
-abstract class JvmSubInstruction extends JvmArithmeticInstruction { }
+abstract class SubInstruction extends ArithmeticInstruction { }
 
 /** A multiplication instruction. */
-abstract class JvmMulInstruction extends JvmArithmeticInstruction { }
+abstract class MulInstruction extends ArithmeticInstruction { }
 
 /** A division instruction. */
-abstract class JvmDivInstruction extends JvmArithmeticInstruction { }
+abstract class DivInstruction extends ArithmeticInstruction { }
 
 /** A remainder instruction. */
-abstract class JvmRemInstruction extends JvmArithmeticInstruction { }
+abstract class RemInstruction extends ArithmeticInstruction { }
 
 /** A negation instruction. */
-abstract class JvmNegInstruction extends JvmUnaryInstruction { }
+abstract class NegInstruction extends UnaryInstruction { }
 
-class JvmIadd extends @jvm_iadd, JvmAddInstruction { }
+class Iadd extends @jvm_iadd, AddInstruction { }
 
-class JvmLadd extends @jvm_ladd, JvmAddInstruction { }
+class Ladd extends @jvm_ladd, AddInstruction { }
 
-class JvmFadd extends @jvm_fadd, JvmAddInstruction { }
+class Fadd extends @jvm_fadd, AddInstruction { }
 
-class JvmDadd extends @jvm_dadd, JvmAddInstruction { }
+class Dadd extends @jvm_dadd, AddInstruction { }
 
-class JvmIsub extends @jvm_isub, JvmSubInstruction { }
+class Isub extends @jvm_isub, SubInstruction { }
 
-class JvmLsub extends @jvm_lsub, JvmSubInstruction { }
+class Lsub extends @jvm_lsub, SubInstruction { }
 
-class JvmFsub extends @jvm_fsub, JvmSubInstruction { }
+class Fsub extends @jvm_fsub, SubInstruction { }
 
-class JvmDsub extends @jvm_dsub, JvmSubInstruction { }
+class Dsub extends @jvm_dsub, SubInstruction { }
 
-class JvmImul extends @jvm_imul, JvmMulInstruction { }
+class Imul extends @jvm_imul, MulInstruction { }
 
-class JvmLmul extends @jvm_lmul, JvmMulInstruction { }
+class Lmul extends @jvm_lmul, MulInstruction { }
 
-class JvmFmul extends @jvm_fmul, JvmMulInstruction { }
+class Fmul extends @jvm_fmul, MulInstruction { }
 
-class JvmDmul extends @jvm_dmul, JvmMulInstruction { }
+class Dmul extends @jvm_dmul, MulInstruction { }
 
-class JvmIdiv extends @jvm_idiv, JvmDivInstruction { }
+class Idiv extends @jvm_idiv, DivInstruction { }
 
-class JvmLdiv extends @jvm_ldiv, JvmDivInstruction { }
+class Ldiv extends @jvm_ldiv, DivInstruction { }
 
-class JvmFdiv extends @jvm_fdiv, JvmDivInstruction { }
+class Fdiv extends @jvm_fdiv, DivInstruction { }
 
-class JvmDdiv extends @jvm_ddiv, JvmDivInstruction { }
+class Ddiv extends @jvm_ddiv, DivInstruction { }
 
-class JvmIrem extends @jvm_irem, JvmRemInstruction { }
+class Irem extends @jvm_irem, RemInstruction { }
 
-class JvmLrem extends @jvm_lrem, JvmRemInstruction { }
+class Lrem extends @jvm_lrem, RemInstruction { }
 
-class JvmFrem extends @jvm_frem, JvmRemInstruction { }
+class Frem extends @jvm_frem, RemInstruction { }
 
-class JvmDrem extends @jvm_drem, JvmRemInstruction { }
+class Drem extends @jvm_drem, RemInstruction { }
 
-class JvmIneg extends @jvm_ineg, JvmNegInstruction { }
+class Ineg extends @jvm_ineg, NegInstruction { }
 
-class JvmLneg extends @jvm_lneg, JvmNegInstruction { }
+class Lneg extends @jvm_lneg, NegInstruction { }
 
-class JvmFneg extends @jvm_fneg, JvmNegInstruction { }
+class Fneg extends @jvm_fneg, NegInstruction { }
 
-class JvmDneg extends @jvm_dneg, JvmNegInstruction { }
+class Dneg extends @jvm_dneg, NegInstruction { }
 
 // Shifts and bitwise (abstract hierarchy)
 /** A bitwise instruction (and, or, xor). */
-abstract class JvmBitwiseInstruction extends JvmBinaryInstruction { }
+abstract class BitwiseInstruction extends BinaryInstruction { }
 
 /** A shift instruction (shl, shr, ushr). */
-abstract class JvmShiftInstruction extends JvmBinaryInstruction { }
+abstract class ShiftInstruction extends BinaryInstruction { }
 
-class JvmIshl extends @jvm_ishl, JvmShiftInstruction { }
+class Ishl extends @jvm_ishl, ShiftInstruction { }
 
-class JvmLshl extends @jvm_lshl, JvmShiftInstruction { }
+class Lshl extends @jvm_lshl, ShiftInstruction { }
 
-class JvmIshr extends @jvm_ishr, JvmShiftInstruction { }
+class Ishr extends @jvm_ishr, ShiftInstruction { }
 
-class JvmLshr extends @jvm_lshr, JvmShiftInstruction { }
+class Lshr extends @jvm_lshr, ShiftInstruction { }
 
-class JvmIushr extends @jvm_iushr, JvmShiftInstruction { }
+class Iushr extends @jvm_iushr, ShiftInstruction { }
 
-class JvmLushr extends @jvm_lushr, JvmShiftInstruction { }
+class Lushr extends @jvm_lushr, ShiftInstruction { }
 
-class JvmIand extends @jvm_iand, JvmBitwiseInstruction { }
+class Iand extends @jvm_iand, BitwiseInstruction { }
 
-class JvmLand extends @jvm_land, JvmBitwiseInstruction { }
+class Land extends @jvm_land, BitwiseInstruction { }
 
-class JvmIor extends @jvm_ior, JvmBitwiseInstruction { }
+class Ior extends @jvm_ior, BitwiseInstruction { }
 
-class JvmLor extends @jvm_lor, JvmBitwiseInstruction { }
+class Lor extends @jvm_lor, BitwiseInstruction { }
 
-class JvmIxor extends @jvm_ixor, JvmBitwiseInstruction { }
+class Ixor extends @jvm_ixor, BitwiseInstruction { }
 
-class JvmLxor extends @jvm_lxor, JvmBitwiseInstruction { }
+class Lxor extends @jvm_lxor, BitwiseInstruction { }
 
 // iinc
-class JvmIinc extends @jvm_iinc, JvmInstruction {
+class Iinc extends @jvm_iinc, Instruction {
   int getLocalVariableIndex() { jvm_operand_iinc(this, result, _) }
 
   int getIncrement() { jvm_operand_iinc(this, _, result) }
@@ -1006,79 +1006,79 @@ class JvmIinc extends @jvm_iinc, JvmInstruction {
 
 // Type conversions (abstract hierarchy)
 /** An instruction that converts a value from one type to another. */
-abstract class JvmConversionInstruction extends JvmUnaryInstruction { }
+abstract class ConversionInstruction extends UnaryInstruction { }
 
-class JvmI2l extends @jvm_i2l, JvmConversionInstruction { }
+class I2l extends @jvm_i2l, ConversionInstruction { }
 
-class JvmI2f extends @jvm_i2f, JvmConversionInstruction { }
+class I2f extends @jvm_i2f, ConversionInstruction { }
 
-class JvmI2d extends @jvm_i2d, JvmConversionInstruction { }
+class I2d extends @jvm_i2d, ConversionInstruction { }
 
-class JvmL2i extends @jvm_l2i, JvmConversionInstruction { }
+class L2i extends @jvm_l2i, ConversionInstruction { }
 
-class JvmL2f extends @jvm_l2f, JvmConversionInstruction { }
+class L2f extends @jvm_l2f, ConversionInstruction { }
 
-class JvmL2d extends @jvm_l2d, JvmConversionInstruction { }
+class L2d extends @jvm_l2d, ConversionInstruction { }
 
-class JvmF2i extends @jvm_f2i, JvmConversionInstruction { }
+class F2i extends @jvm_f2i, ConversionInstruction { }
 
-class JvmF2l extends @jvm_f2l, JvmConversionInstruction { }
+class F2l extends @jvm_f2l, ConversionInstruction { }
 
-class JvmF2d extends @jvm_f2d, JvmConversionInstruction { }
+class F2d extends @jvm_f2d, ConversionInstruction { }
 
-class JvmD2i extends @jvm_d2i, JvmConversionInstruction { }
+class D2i extends @jvm_d2i, ConversionInstruction { }
 
-class JvmD2l extends @jvm_d2l, JvmConversionInstruction { }
+class D2l extends @jvm_d2l, ConversionInstruction { }
 
-class JvmD2f extends @jvm_d2f, JvmConversionInstruction { }
+class D2f extends @jvm_d2f, ConversionInstruction { }
 
-class JvmI2b extends @jvm_i2b, JvmConversionInstruction { }
+class I2b extends @jvm_i2b, ConversionInstruction { }
 
-class JvmI2c extends @jvm_i2c, JvmConversionInstruction { }
+class I2c extends @jvm_i2c, ConversionInstruction { }
 
-class JvmI2s extends @jvm_i2s, JvmConversionInstruction { }
+class I2s extends @jvm_i2s, ConversionInstruction { }
 
 // Comparisons (abstract hierarchy)
 /** An instruction that compares two values and pushes a result onto the stack. */
-abstract class JvmComparisonInstruction extends JvmBinaryInstruction { }
+abstract class ComparisonInstruction extends BinaryInstruction { }
 
-class JvmLcmp extends @jvm_lcmp, JvmComparisonInstruction { }
+class Lcmp extends @jvm_lcmp, ComparisonInstruction { }
 
-class JvmFcmpl extends @jvm_fcmpl, JvmComparisonInstruction { }
+class Fcmpl extends @jvm_fcmpl, ComparisonInstruction { }
 
-class JvmFcmpg extends @jvm_fcmpg, JvmComparisonInstruction { }
+class Fcmpg extends @jvm_fcmpg, ComparisonInstruction { }
 
-class JvmDcmpl extends @jvm_dcmpl, JvmComparisonInstruction { }
+class Dcmpl extends @jvm_dcmpl, ComparisonInstruction { }
 
-class JvmDcmpg extends @jvm_dcmpg, JvmComparisonInstruction { }
+class Dcmpg extends @jvm_dcmpg, ComparisonInstruction { }
 
 // Branch instructions (abstract hierarchy)
 /** A branch instruction that may transfer control to another location. */
-abstract class JvmBranch extends JvmInstruction {
+abstract class Branch extends Instruction {
   int getBranchTarget() { jvm_branch_target(this, result) }
 
   /** Gets the instruction at the branch target. */
-  JvmInstruction getBranchTargetInstruction() {
-    exists(JvmMethod m, int target |
+  Instruction getBranchTargetInstruction() {
+    exists(Method m, int target |
       this.getEnclosingMethod() = m and
       target = this.getBranchTarget() and
       hasMethodAndOffset(m, target, result)
     )
   }
 
-  override JvmInstruction getASuccessor() {
-    result = JvmInstruction.super.getASuccessor()
+  override Instruction getASuccessor() {
+    result = Instruction.super.getASuccessor()
     or
     result = this.getBranchTargetInstruction()
   }
 }
 
 /** A conditional branch instruction that branches based on a condition. */
-abstract class JvmConditionalBranch extends JvmBranch {
+abstract class ConditionalBranch extends Branch {
   /** Gets the fall-through successor (when condition is false). */
-  JvmInstruction getFallThroughSuccessor() {
+  Instruction getFallThroughSuccessor() {
     // Fall-through is the next sequential instruction
-    exists(int offset, JvmMethod m |
+    exists(int offset, Method m |
       hasMethodAndIndex(m, offset, this) and
       hasMethodAndIndex(m, offset + 1, result)
     )
@@ -1086,69 +1086,69 @@ abstract class JvmConditionalBranch extends JvmBranch {
 }
 
 /** A conditional branch that compares a single value against zero or null. */
-abstract class JvmUnaryConditionalBranch extends JvmConditionalBranch { }
+abstract class UnaryConditionalBranch extends ConditionalBranch { }
 
 /** A conditional branch that compares two values. */
-abstract class JvmBinaryConditionalBranch extends JvmConditionalBranch { }
+abstract class BinaryConditionalBranch extends ConditionalBranch { }
 
 /** An unconditional branch instruction (goto). */
-abstract class JvmUnconditionalBranch extends JvmBranch {
-  override JvmInstruction getASuccessor() { result = this.getBranchTargetInstruction() }
+abstract class UnconditionalBranch extends Branch {
+  override Instruction getASuccessor() { result = this.getBranchTargetInstruction() }
 }
 
 // Unary conditional branches (compare against zero/null)
-class JvmIfeq extends @jvm_ifeq, JvmUnaryConditionalBranch { }
+class Ifeq extends @jvm_ifeq, UnaryConditionalBranch { }
 
-class JvmIfne extends @jvm_ifne, JvmUnaryConditionalBranch { }
+class Ifne extends @jvm_ifne, UnaryConditionalBranch { }
 
-class JvmIflt extends @jvm_iflt, JvmUnaryConditionalBranch { }
+class Iflt extends @jvm_iflt, UnaryConditionalBranch { }
 
-class JvmIfge extends @jvm_ifge, JvmUnaryConditionalBranch { }
+class Ifge extends @jvm_ifge, UnaryConditionalBranch { }
 
-class JvmIfgt extends @jvm_ifgt, JvmUnaryConditionalBranch { }
+class Ifgt extends @jvm_ifgt, UnaryConditionalBranch { }
 
-class JvmIfle extends @jvm_ifle, JvmUnaryConditionalBranch { }
+class Ifle extends @jvm_ifle, UnaryConditionalBranch { }
 
-class JvmIfnull extends @jvm_ifnull, JvmUnaryConditionalBranch { }
+class Ifnull extends @jvm_ifnull, UnaryConditionalBranch { }
 
-class JvmIfnonnull extends @jvm_ifnonnull, JvmUnaryConditionalBranch { }
+class Ifnonnull extends @jvm_ifnonnull, UnaryConditionalBranch { }
 
 // Binary conditional branches (compare two values)
-class JvmIfIcmpeq extends @jvm_if_icmpeq, JvmBinaryConditionalBranch { }
+class IfIcmpeq extends @jvm_if_icmpeq, BinaryConditionalBranch { }
 
-class JvmIfIcmpne extends @jvm_if_icmpne, JvmBinaryConditionalBranch { }
+class IfIcmpne extends @jvm_if_icmpne, BinaryConditionalBranch { }
 
-class JvmIfIcmplt extends @jvm_if_icmplt, JvmBinaryConditionalBranch { }
+class IfIcmplt extends @jvm_if_icmplt, BinaryConditionalBranch { }
 
-class JvmIfIcmpge extends @jvm_if_icmpge, JvmBinaryConditionalBranch { }
+class IfIcmpge extends @jvm_if_icmpge, BinaryConditionalBranch { }
 
-class JvmIfIcmpgt extends @jvm_if_icmpgt, JvmBinaryConditionalBranch { }
+class IfIcmpgt extends @jvm_if_icmpgt, BinaryConditionalBranch { }
 
-class JvmIfIcmple extends @jvm_if_icmple, JvmBinaryConditionalBranch { }
+class IfIcmple extends @jvm_if_icmple, BinaryConditionalBranch { }
 
-class JvmIfAcmpeq extends @jvm_if_acmpeq, JvmBinaryConditionalBranch { }
+class IfAcmpeq extends @jvm_if_acmpeq, BinaryConditionalBranch { }
 
-class JvmIfAcmpne extends @jvm_if_acmpne, JvmBinaryConditionalBranch { }
+class IfAcmpne extends @jvm_if_acmpne, BinaryConditionalBranch { }
 
 // Unconditional branches
-class JvmGoto extends @jvm_goto, JvmUnconditionalBranch { }
+class Goto extends @jvm_goto, UnconditionalBranch { }
 
-class JvmGotoW extends @jvm_goto_w, JvmUnconditionalBranch { }
+class GotoW extends @jvm_goto_w, UnconditionalBranch { }
 
-class JvmJsr extends @jvm_jsr, JvmBranch { }
+class Jsr extends @jvm_jsr, Branch { }
 
-class JvmJsrW extends @jvm_jsr_w, JvmBranch { }
+class JsrW extends @jvm_jsr_w, Branch { }
 
-class JvmRet extends @jvm_ret, JvmInstruction {
+class Ret extends @jvm_ret, Instruction {
   int getLocalVariableIndex() { jvm_operand_local_index(this, result) }
 }
 
 // Switch instructions
-abstract class JvmSwitch extends JvmInstruction {
+abstract class Switch extends Instruction {
   int getDefaultTarget() { jvm_switch_default(this, result) }
 
-  override JvmInstruction getASuccessor() {
-    exists(JvmMethod m, int target |
+  override Instruction getASuccessor() {
+    exists(Method m, int target |
       this.getEnclosingMethod() = m and
       (
         target = this.getDefaultTarget()
@@ -1160,30 +1160,30 @@ abstract class JvmSwitch extends JvmInstruction {
   }
 }
 
-class JvmTableswitch extends @jvm_tableswitch, JvmSwitch { }
+class Tableswitch extends @jvm_tableswitch, Switch { }
 
-class JvmLookupswitch extends @jvm_lookupswitch, JvmSwitch { }
+class Lookupswitch extends @jvm_lookupswitch, Switch { }
 
 // Return instructions
-abstract class JvmReturn extends JvmInstruction {
-  override JvmInstruction getASuccessor() { none() }
+abstract class Return extends Instruction {
+  override Instruction getASuccessor() { none() }
 }
 
-class JvmIreturn extends @jvm_ireturn, JvmReturn { }
+class Ireturn extends @jvm_ireturn, Return { }
 
-class JvmLreturn extends @jvm_lreturn, JvmReturn { }
+class Lreturn extends @jvm_lreturn, Return { }
 
-class JvmFreturn extends @jvm_freturn, JvmReturn { }
+class Freturn extends @jvm_freturn, Return { }
 
-class JvmDreturn extends @jvm_dreturn, JvmReturn { }
+class Dreturn extends @jvm_dreturn, Return { }
 
-class JvmAreturn extends @jvm_areturn, JvmReturn { }
+class Areturn extends @jvm_areturn, Return { }
 
-class JvmReturnVoid extends @jvm_return, JvmReturn { }
+class ReturnVoid extends @jvm_return, Return { }
 
 // Field access (abstract hierarchy)
 /** An instruction that accesses a field. */
-abstract class JvmFieldAccess extends JvmInstruction {
+abstract class FieldAccess extends Instruction {
   string getFieldClassName() { jvm_field_operand(this, result, _, _) }
 
   string getFieldName() { jvm_field_operand(this, _, result, _) }
@@ -1191,25 +1191,25 @@ abstract class JvmFieldAccess extends JvmInstruction {
   string getFieldDescriptor() { jvm_field_operand(this, _, _, result) }
 
   /** Holds if this is a static field access. */
-  predicate isStatic() { this instanceof JvmGetstatic or this instanceof JvmPutstatic }
+  predicate isStatic() { this instanceof Getstatic or this instanceof Putstatic }
 }
 
 /** An instruction that loads a field value onto the stack. */
-abstract class JvmFieldLoad extends JvmFieldAccess { }
+abstract class FieldLoad extends FieldAccess { }
 
 /** An instruction that stores a value into a field. */
-abstract class JvmFieldStore extends JvmFieldAccess { }
+abstract class FieldStore extends FieldAccess { }
 
-class JvmGetstatic extends @jvm_getstatic, JvmFieldLoad { }
+class Getstatic extends @jvm_getstatic, FieldLoad { }
 
-class JvmPutstatic extends @jvm_putstatic, JvmFieldStore { }
+class Putstatic extends @jvm_putstatic, FieldStore { }
 
-class JvmGetfield extends @jvm_getfield, JvmFieldLoad { }
+class Getfield extends @jvm_getfield, FieldLoad { }
 
-class JvmPutfield extends @jvm_putfield, JvmFieldStore { }
+class Putfield extends @jvm_putfield, FieldStore { }
 
 // Method invocations
-abstract class JvmInvoke extends JvmInstruction {
+abstract class Invoke extends Instruction {
   string getCallTarget() { jvm_call_target_unresolved(this, result) }
 
   string getParamSignature() { jvm_call_target_param_signature(this, result) }
@@ -1219,164 +1219,164 @@ abstract class JvmInvoke extends JvmInstruction {
   predicate hasReturnValue() { jvm_call_has_return_value(this) }
 }
 
-class JvmInvokevirtual extends @jvm_invokevirtual, JvmInvoke { }
+class Invokevirtual extends @jvm_invokevirtual, Invoke { }
 
-class JvmInvokespecial extends @jvm_invokespecial, JvmInvoke { }
+class Invokespecial extends @jvm_invokespecial, Invoke { }
 
-class JvmInvokestatic extends @jvm_invokestatic, JvmInvoke { }
+class Invokestatic extends @jvm_invokestatic, Invoke { }
 
-class JvmInvokeinterface extends @jvm_invokeinterface, JvmInvoke { }
+class Invokeinterface extends @jvm_invokeinterface, Invoke { }
 
-class JvmInvokedynamic extends @jvm_invokedynamic, JvmInstruction { }
+class Invokedynamic extends @jvm_invokedynamic, Instruction { }
 
 // Object creation
-class JvmNew extends @jvm_new, JvmInstruction {
+class New extends @jvm_new, Instruction {
   string getTypeName() { jvm_type_operand(this, result) }
 }
 
-class JvmNewarray extends @jvm_newarray, JvmInstruction { }
+class Newarray extends @jvm_newarray, Instruction { }
 
-class JvmAnewarray extends @jvm_anewarray, JvmInstruction {
+class Anewarray extends @jvm_anewarray, Instruction {
   string getElementTypeName() { jvm_type_operand(this, result) }
 }
 
-class JvmMultianewarray extends @jvm_multianewarray, JvmInstruction {
+class Multianewarray extends @jvm_multianewarray, Instruction {
   string getTypeName() { jvm_type_operand(this, result) }
 
   int getDimensions() { jvm_operand_byte(this, result) }
 }
 
-class JvmArraylength extends @jvm_arraylength, JvmInstruction { }
+class Arraylength extends @jvm_arraylength, Instruction { }
 
 // Exception handling
-class JvmAthrow extends @jvm_athrow, JvmInstruction {
-  override JvmInstruction getASuccessor() { none() }
+class Athrow extends @jvm_athrow, Instruction {
+  override Instruction getASuccessor() { none() }
 }
 
 // Type checking
-class JvmCheckcast extends @jvm_checkcast, JvmInstruction {
+class Checkcast extends @jvm_checkcast, Instruction {
   string getTypeName() { jvm_type_operand(this, result) }
 }
 
-class JvmInstanceof extends @jvm_instanceof, JvmInstruction {
+class Instanceof extends @jvm_instanceof, Instruction {
   string getTypeName() { jvm_type_operand(this, result) }
 }
 
 // Monitor
-class JvmMonitorenter extends @jvm_monitorenter, JvmInstruction { }
+class Monitorenter extends @jvm_monitorenter, Instruction { }
 
-class JvmMonitorexit extends @jvm_monitorexit, JvmInstruction { }
+class Monitorexit extends @jvm_monitorexit, Instruction { }
 
 // Wide prefix
-class JvmWide extends @jvm_wide, JvmInstruction { }
+class Wide extends @jvm_wide, Instruction { }
 
 // Constants (abstract hierarchy)
 /** An instruction that loads a constant value onto the stack. */
-abstract class JvmLoadConstant extends JvmInstruction { }
+abstract class LoadConstant extends Instruction { }
 
 /** An instruction that loads an integer constant onto the stack. */
-abstract class JvmLoadIntConstant extends JvmLoadConstant {
+abstract class LoadIntConstant extends LoadConstant {
   /** Gets the integer value loaded by this instruction. */
   abstract int getIntValue();
 }
 
 /** An instruction that loads a long constant onto the stack. */
-abstract class JvmLoadLongConstant extends JvmLoadConstant {
+abstract class LoadLongConstant extends LoadConstant {
   /** Gets the long value loaded by this instruction. */
   abstract int getLongValue();
 }
 
 /** An instruction that loads a float constant onto the stack. */
-abstract class JvmLoadFloatConstant extends JvmLoadConstant {
+abstract class LoadFloatConstant extends LoadConstant {
   /** Gets the float value loaded by this instruction. */
   abstract float getFloatValue();
 }
 
 /** An instruction that loads a double constant onto the stack. */
-abstract class JvmLoadDoubleConstant extends JvmLoadConstant {
+abstract class LoadDoubleConstant extends LoadConstant {
   /** Gets the double value loaded by this instruction. */
   abstract float getDoubleValue();
 }
 
-class JvmIconstM1 extends @jvm_iconst_m1, JvmLoadIntConstant {
+class IconstM1 extends @jvm_iconst_m1, LoadIntConstant {
   override int getIntValue() { result = -1 }
 }
 
-class JvmIconst0 extends @jvm_iconst_0, JvmLoadIntConstant {
+class Iconst0 extends @jvm_iconst_0, LoadIntConstant {
   override int getIntValue() { result = 0 }
 }
 
-class JvmIconst1 extends @jvm_iconst_1, JvmLoadIntConstant {
+class Iconst1 extends @jvm_iconst_1, LoadIntConstant {
   override int getIntValue() { result = 1 }
 }
 
-class JvmIconst2 extends @jvm_iconst_2, JvmLoadIntConstant {
+class Iconst2 extends @jvm_iconst_2, LoadIntConstant {
   override int getIntValue() { result = 2 }
 }
 
-class JvmIconst3 extends @jvm_iconst_3, JvmLoadIntConstant {
+class Iconst3 extends @jvm_iconst_3, LoadIntConstant {
   override int getIntValue() { result = 3 }
 }
 
-class JvmIconst4 extends @jvm_iconst_4, JvmLoadIntConstant {
+class Iconst4 extends @jvm_iconst_4, LoadIntConstant {
   override int getIntValue() { result = 4 }
 }
 
-class JvmIconst5 extends @jvm_iconst_5, JvmLoadIntConstant {
+class Iconst5 extends @jvm_iconst_5, LoadIntConstant {
   override int getIntValue() { result = 5 }
 }
 
-class JvmLconst0 extends @jvm_lconst_0, JvmLoadLongConstant {
+class Lconst0 extends @jvm_lconst_0, LoadLongConstant {
   override int getLongValue() { result = 0 }
 }
 
-class JvmLconst1 extends @jvm_lconst_1, JvmLoadLongConstant {
+class Lconst1 extends @jvm_lconst_1, LoadLongConstant {
   override int getLongValue() { result = 1 }
 }
 
-class JvmFconst0 extends @jvm_fconst_0, JvmLoadFloatConstant {
+class Fconst0 extends @jvm_fconst_0, LoadFloatConstant {
   override float getFloatValue() { result = 0.0 }
 }
 
-class JvmFconst1 extends @jvm_fconst_1, JvmLoadFloatConstant {
+class Fconst1 extends @jvm_fconst_1, LoadFloatConstant {
   override float getFloatValue() { result = 1.0 }
 }
 
-class JvmFconst2 extends @jvm_fconst_2, JvmLoadFloatConstant {
+class Fconst2 extends @jvm_fconst_2, LoadFloatConstant {
   override float getFloatValue() { result = 2.0 }
 }
 
-class JvmDconst0 extends @jvm_dconst_0, JvmLoadDoubleConstant {
+class Dconst0 extends @jvm_dconst_0, LoadDoubleConstant {
   override float getDoubleValue() { result = 0.0 }
 }
 
-class JvmDconst1 extends @jvm_dconst_1, JvmLoadDoubleConstant {
+class Dconst1 extends @jvm_dconst_1, LoadDoubleConstant {
   override float getDoubleValue() { result = 1.0 }
 }
 
 // Push constants (integer values from immediate operand)
-class JvmBipush extends @jvm_bipush, JvmLoadIntConstant {
+class Bipush extends @jvm_bipush, LoadIntConstant {
   override int getIntValue() { jvm_operand_byte(this, result) }
 }
 
-class JvmSipush extends @jvm_sipush, JvmLoadIntConstant {
+class Sipush extends @jvm_sipush, LoadIntConstant {
   override int getIntValue() { jvm_operand_short(this, result) }
 }
 
 // Load constants from constant pool
-class JvmLdc extends @jvm_ldc, JvmLoadConstant { }
+class Ldc extends @jvm_ldc, LoadConstant { }
 
-class JvmLdcW extends @jvm_ldc_w, JvmLoadConstant { }
+class LdcW extends @jvm_ldc_w, LoadConstant { }
 
-class JvmLdc2W extends @jvm_ldc2_w, JvmLoadConstant { }
+class Ldc2W extends @jvm_ldc2_w, LoadConstant { }
 
 /**
  * A JVM exception handler entry.
  */
-class JvmExceptionHandler extends @jvm_exception_handler {
+class ExceptionHandler extends @jvm_exception_handler {
   string toString() { result = "exception handler" }
 
-  JvmMethod getMethod() { jvm_exception_handler(this, result, _, _, _, _) }
+  Method getMethod() { jvm_exception_handler(this, result, _, _, _, _) }
 
   int getStartPC() { jvm_exception_handler(this, _, result, _, _, _) }
 
@@ -1387,4 +1387,12 @@ class JvmExceptionHandler extends @jvm_exception_handler {
   string getCatchType() { jvm_exception_handler(this, _, _, _, _, result) }
 
   predicate catchesAll() { this.getCatchType() = "" }
+}
+
+private class InstructionElement extends Element, @jvm_instruction {
+  final string toString() { instruction_string(this, result) }
+}
+
+private class ParameterElement extends Element, @jvm_parameter {
+  final string toString() { jvm_parameter(this, _, _, result, _) }
 }

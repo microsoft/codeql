@@ -5,9 +5,9 @@
  * @id jvm/list-instructions
  */
 
-import semmle.code.binary.ast.internal.JvmInstructions
+import semmle.code.binary.ast.internal.Jvm.Instruction as Jvm
 
-from JvmInstruction instr
+from Jvm::Instruction instr
 where instr.getEnclosingMethod().getName() = "simpleMethod"
 select instr.getOffset() as offset, instr.getMnemonic() as mnemonic,
   instr.getEnclosingMethod().getFullyQualifiedName() as method order by offset

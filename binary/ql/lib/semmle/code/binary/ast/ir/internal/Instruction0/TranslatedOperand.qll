@@ -1,5 +1,5 @@
 private import semmle.code.binary.ast.Location
-private import semmle.code.binary.ast.instructions as Raw
+private import semmle.code.binary.ast.instructions
 private import TranslatedElement
 private import codeql.util.Option
 private import semmle.code.binary.ast.ir.internal.Opcode as Opcode
@@ -24,15 +24,15 @@ abstract class TranslatedOperand extends TranslatedElement {
 }
 
 abstract class TranslatedX86Operand extends TranslatedOperand {
-  Raw::X86Operand op;
+  X86::Operand op;
 
   final override string getDumpId() {
     result = "op_" + op.getUse().getIndex() + "_" + op.getIndex()
   }
 
-  override Raw::Element getRawElement() { result = op }
+  override Element getRawElement() { result = op }
 
-  final Variable getX86RegisterVariable(Raw::X86Register r) {
+  final Variable getX86RegisterVariable(X86::Register r) {
     result = this.getLocalVariable(X86RegisterTag(r))
   }
 
@@ -45,13 +45,13 @@ abstract class TranslatedX86Operand extends TranslatedOperand {
   final override Location getLocation() { none() } // TODO: Implement this
 }
 
-TranslatedOperand getTranslatedOperand(Raw::Element op) {
+TranslatedOperand getTranslatedOperand(Element op) {
   result.getRawElement() = op and
   result.producesResult()
 }
 
 class TranslatedX86RegisterOperand extends TranslatedX86Operand, TTranslatedX86RegisterOperand {
-  override Raw::X86RegisterOperand op;
+  override X86::RegisterOperand op;
 
   TranslatedX86RegisterOperand() { this = TTranslatedX86RegisterOperand(op) }
 
@@ -83,7 +83,7 @@ class TranslatedX86RegisterOperand extends TranslatedX86Operand, TTranslatedX86R
  * ```
  */
 class TranslatedX86ImmediateOperand extends TranslatedX86Operand, TTranslatedX86ImmediateOperand {
-  override Raw::X86ImmediateOperand op;
+  override X86::ImmediateOperand op;
 
   TranslatedX86ImmediateOperand() { this = TTranslatedX86ImmediateOperand(op) }
 
@@ -120,7 +120,7 @@ class TranslatedX86ImmediateOperand extends TranslatedX86Operand, TTranslatedX86
 }
 
 class TranslatedX86MemoryOperand extends TranslatedX86Operand, TTranslatedX86MemoryOperand {
-  override Raw::X86MemoryOperand op;
+  override X86::MemoryOperand op;
 
   TranslatedX86MemoryOperand() { this = TTranslatedX86MemoryOperand(op) }
 

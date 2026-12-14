@@ -1,5 +1,5 @@
 private import semmle.code.binary.ast.Location
-private import semmle.code.binary.ast.instructions as Raw
+private import semmle.code.binary.ast.instructions
 private import TranslatedElement
 private import codeql.util.Option
 private import semmle.code.binary.ast.ir.internal.Opcode as Opcode
@@ -63,25 +63,25 @@ abstract class TranslatedFunction extends TranslatedElement {
   abstract predicate hasOrdering(LocalVariableTag tag, int ordering);
 }
 
-TranslatedFunction getTranslatedFunction(Raw::Element raw) { result.getRawElement() = raw }
+TranslatedFunction getTranslatedFunction(Element raw) { result.getRawElement() = raw }
 
 class TranslatedX86Function extends TranslatedFunction, TTranslatedX86Function {
-  Raw::X86Instruction entry;
+  X86::Instruction entry;
 
   TranslatedX86Function() { this = TTranslatedX86Function(entry) }
 
-  override Raw::Element getRawElement() { result = entry }
+  override Element getRawElement() { result = entry }
 
   override predicate hasBodyInstruction(
     Opcode opcode, InstructionTag tag, Option<Variable>::Option v
   ) {
     tag = InitStackPtrTag() and
     opcode instanceof Opcode::Init and
-    v.asSome() = this.getLocalVariable(X86RegisterTag(any(Raw::RspRegister sp)))
+    v.asSome() = this.getLocalVariable(X86RegisterTag(any(X86::RspRegister sp)))
     or
     tag = InitFramePtrTag() and
     opcode instanceof Opcode::Init and
-    v.asSome() = this.getLocalVariable(X86RegisterTag(any(Raw::RbpRegister fp)))
+    v.asSome() = this.getLocalVariable(X86RegisterTag(any(X86::RbpRegister fp)))
   }
 
   override Instruction getBodySuccessor(InstructionTag tag, SuccessorType succType) {
@@ -95,9 +95,9 @@ class TranslatedX86Function extends TranslatedFunction, TTranslatedX86Function {
   }
 
   override predicate hasLocalVariable(LocalVariableTag tag) {
-    tag = X86RegisterTag(any(Raw::RspRegister sp))
+    tag = X86RegisterTag(any(X86::RspRegister sp))
     or
-    tag = X86RegisterTag(any(Raw::RbpRegister fp))
+    tag = X86RegisterTag(any(X86::RbpRegister fp))
   }
 
   override Instruction getChildSuccessor(TranslatedElement child, SuccessorType succType) { none() }
@@ -113,25 +113,23 @@ class TranslatedX86Function extends TranslatedFunction, TTranslatedX86Function {
       else result = "Function_" + entry.getIndex()
   }
 
-  final override predicate isProgramEntryPoint() {
-    entry instanceof Raw::X86ProgramEntryInstruction
-  }
+  final override predicate isProgramEntryPoint() { entry instanceof X86::ProgramEntryInstruction }
 
-  final override predicate isPublic() { entry instanceof Raw::X86ExportedEntryInstruction }
+  final override predicate isPublic() { entry instanceof X86::ExportedEntryInstruction }
 
   // x86 does not have parameter type signatures
   final override string getParamSignature() { result = "*" }
 
   final override predicate hasOrdering(LocalVariableTag tag, int ordering) {
-    exists(Raw::X86Register r | tag = X86RegisterTag(r) |
+    exists(X86::Register r | tag = X86RegisterTag(r) |
       // TODO: This hardcodes X64 calling convention for Windows
-      r = any(Raw::RcxRegister rcx).getASubRegister*() and ordering = 0
+      r = any(X86::RcxRegister rcx).getASubRegister*() and ordering = 0
       or
-      r = any(Raw::RdxRegister rdx).getASubRegister*() and ordering = 1
+      r = any(X86::RdxRegister rdx).getASubRegister*() and ordering = 1
       or
-      r = any(Raw::R8Register r8).getASubRegister*() and ordering = 2
+      r = any(X86::R8Register r8).getASubRegister*() and ordering = 2
       or
-      r = any(Raw::R9Register r9).getASubRegister*() and ordering = 3
+      r = any(X86::R9Register r9).getASubRegister*() and ordering = 3
     )
   }
 
@@ -139,11 +137,11 @@ class TranslatedX86Function extends TranslatedFunction, TTranslatedX86Function {
 }
 
 class TranslatedCilParameter extends TranslatedElement, TTranslatedCilParameter {
-  Raw::CilParameter p;
+  Cil::Parameter p;
 
   TranslatedCilParameter() { this = TTranslatedCilParameter(p) }
 
-  override Raw::Element getRawElement() { result = p }
+  override Element getRawElement() { result = p }
 
   final override Location getLocation() { result = p.getLocation() }
 
@@ -183,17 +181,17 @@ class TranslatedCilParameter extends TranslatedElement, TTranslatedCilParameter 
   Instruction getEntry() { result = this.getInstruction(SingleTag()) }
 }
 
-private TranslatedCilParameter getTranslatedParameter(Raw::CilParameter p) {
+private TranslatedCilParameter getTranslatedParameter(Cil::Parameter p) {
   result.getRawElement() = p and
   result.producesResult()
 }
 
 class TranslatedCilMethod extends TranslatedFunction, TTranslatedCilMethod {
-  Raw::CilMethod method;
+  Cil::Method method;
 
   TranslatedCilMethod() { this = TTranslatedCilMethod(method) }
 
-  override Raw::Element getRawElement() { result = method }
+  override Element getRawElement() { result = method }
 
   final override Location getLocation() { result = method.getLocation() }
 
@@ -245,11 +243,11 @@ class TranslatedCilMethod extends TranslatedFunction, TTranslatedCilMethod {
 // JVM Translated Elements
 // ============================================================================
 class TranslatedJvmParameter extends TranslatedElement, TTranslatedJvmParameter {
-  Raw::JvmParameter p;
+  Jvm::Parameter p;
 
   TranslatedJvmParameter() { this = TTranslatedJvmParameter(p) }
 
-  override Raw::Element getRawElement() { result = p }
+  override Element getRawElement() { result = p }
 
   final override Location getLocation() { result = p.getLocation() }
 
@@ -289,17 +287,17 @@ class TranslatedJvmParameter extends TranslatedElement, TTranslatedJvmParameter 
   Instruction getEntry() { result = this.getInstruction(SingleTag()) }
 }
 
-private TranslatedJvmParameter getTranslatedJvmParameter(Raw::JvmParameter p) {
+private TranslatedJvmParameter getTranslatedJvmParameter(Jvm::Parameter p) {
   result.getRawElement() = p and
   result.producesResult()
 }
 
 class TranslatedJvmMethod extends TranslatedFunction, TTranslatedJvmMethod {
-  Raw::JvmMethod method;
+  Jvm::Method method;
 
   TranslatedJvmMethod() { this = TTranslatedJvmMethod(method) }
 
-  override Raw::Element getRawElement() { result = method }
+  override Element getRawElement() { result = method }
 
   final override Location getLocation() { result = method.getLocation() }
 

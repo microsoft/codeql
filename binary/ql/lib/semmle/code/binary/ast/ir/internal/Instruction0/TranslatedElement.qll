@@ -1,4 +1,4 @@
-private import semmle.code.binary.ast.instructions as Raw
+private import semmle.code.binary.ast.instructions
 private import semmle.code.binary.ast.Location
 private import codeql.controlflow.SuccessorType
 private import semmle.code.binary.ast.ir.internal.Tags
@@ -18,53 +18,53 @@ class Opcode = Opcode::Opcode;
 /**
  * Holds if the instruction `instr` should be translated into IR.
  */
-private predicate shouldTranslateX86Instr(Raw::X86Instruction instr) { any() }
+private predicate shouldTranslateX86Instr(X86::Instruction instr) { any() }
 
 /**
  * Holds if the operand `operand` should be translated into IR.
  */
-private predicate shouldTranslateX86Operand(Raw::X86Operand operand) {
+private predicate shouldTranslateX86Operand(X86::Operand operand) {
   // If it has a target we will synthesize an instruction reference instruction
   // instead of translating the operand directly.
-  not exists(operand.getUse().(Raw::X86Jmp).getTarget())
+  not exists(operand.getUse().(X86::Jmp).getTarget())
 }
 
 /**
  * Holds if the instruction `instr` should be translated into IR.
  */
-private predicate shouldTranslateCilInstr(Raw::CilInstruction instr) { any() }
+private predicate shouldTranslateCilInstr(Cil::Instruction instr) { any() }
 
 /**
  * Holds if the method `m` should be translated into IR.
  */
-private predicate shouldTranslateMethod(Raw::CilMethod m) { any() }
+private predicate shouldTranslateMethod(Cil::Method m) { any() }
 
 /**
  * Holds if the parameter `p` should be translated into IR.
  */
-private predicate shouldTranslateCilParameter(Raw::CilParameter p) { any() }
+private predicate shouldTranslateCilParameter(Cil::Parameter p) { any() }
 
-private predicate shouldTranslatedCilType(Raw::CilType t) { any() }
+private predicate shouldTranslatedCilType(Cil::Type t) { any() }
 
 /**
  * Holds if the JVM instruction `instr` should be translated into IR.
  */
-private predicate shouldTranslateJvmInstr(Raw::JvmInstruction instr) { any() }
+private predicate shouldTranslateJvmInstr(Jvm::Instruction instr) { any() }
 
 /**
  * Holds if the JVM method `m` should be translated into IR.
  */
-private predicate shouldTranslateJvmMethod(Raw::JvmMethod m) { any() }
+private predicate shouldTranslateJvmMethod(Jvm::Method m) { any() }
 
 /**
  * Holds if the JVM parameter `p` should be translated into IR.
  */
-private predicate shouldTranslateJvmParameter(Raw::JvmParameter p) { any() }
+private predicate shouldTranslateJvmParameter(Jvm::Parameter p) { any() }
 
 /**
  * Holds if the JVM type `t` should be translated into IR.
  */
-private predicate shouldTranslateJvmType(Raw::JvmType t) { any() }
+private predicate shouldTranslateJvmType(Jvm::Type t) { any() }
 
 /**
  * The "base type" for all translated elements.
@@ -79,118 +79,116 @@ private predicate shouldTranslateJvmType(Raw::JvmType t) { any() }
  * to by the instruction.
  */
 newtype TTranslatedElement =
-  TTranslatedX86Function(Raw::X86Instruction entry) {
+  TTranslatedX86Function(X86::Instruction entry) {
     shouldTranslateX86Instr(entry) and
     (
-      entry = any(Raw::X86Call call).getTarget()
+      entry = any(X86::Call call).getTarget()
       or
-      entry instanceof Raw::X86ProgramEntryInstruction
+      entry instanceof X86::ProgramEntryInstruction
       or
-      entry instanceof Raw::X86ExportedEntryInstruction
+      entry instanceof X86::ExportedEntryInstruction
     )
   } or
-  TTranslatedCilMethod(Raw::CilMethod m) { shouldTranslateMethod(m) } or
-  TTranslatedX86SimpleBinaryInstruction(Raw::X86Instruction instr) {
+  TTranslatedCilMethod(Cil::Method m) { shouldTranslateMethod(m) } or
+  TTranslatedX86SimpleBinaryInstruction(X86::Instruction instr) {
     shouldTranslateX86Instr(instr) and
     isSimpleBinaryInstruction(instr, _, _)
   } or
-  TTranslatedX86ImmediateOperand(Raw::X86ImmediateOperand op) { shouldTranslateX86Operand(op) } or
-  TTranslatedX86RegisterOperand(Raw::X86RegisterOperand reg) { shouldTranslateX86Operand(reg) } or
-  TTranslatedX86MemoryOperand(Raw::X86MemoryOperand mem) { shouldTranslateX86Operand(mem) } or
-  TTranslatedX86Call(Raw::X86Call call) { shouldTranslateX86Instr(call) } or
-  TTranslatedX86Jmp(Raw::X86Jmp jmp) { shouldTranslateX86Instr(jmp) and exists(jmp.getTarget()) } or
-  TTranslatedX86Mov(Raw::X86Mov mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movsd(Raw::X86Movsd mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movq(Raw::X86Movq mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movss(Raw::X86Movss mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movzx(Raw::X86Movzx mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movsxd(Raw::X86Movsxd mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movsx(Raw::X86Movsx mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movdqu(Raw::X86Movdqu mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movdqa(Raw::X86Movdqa mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movaps(Raw::X86Movaps mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Movups(Raw::X86Movups mov) { shouldTranslateX86Instr(mov) } or
-  TTranslatedX86Push(Raw::X86Push push) { shouldTranslateX86Instr(push) } or
-  TTranslatedX86Test(Raw::X86Test test) { shouldTranslateX86Instr(test) } or
-  TTranslatedX86ConditionalJump(Raw::X86ConditionalJumpInstruction cjmp) {
+  TTranslatedX86ImmediateOperand(X86::ImmediateOperand op) { shouldTranslateX86Operand(op) } or
+  TTranslatedX86RegisterOperand(X86::RegisterOperand reg) { shouldTranslateX86Operand(reg) } or
+  TTranslatedX86MemoryOperand(X86::MemoryOperand mem) { shouldTranslateX86Operand(mem) } or
+  TTranslatedX86Call(X86::Call call) { shouldTranslateX86Instr(call) } or
+  TTranslatedX86Jmp(X86::Jmp jmp) { shouldTranslateX86Instr(jmp) and exists(jmp.getTarget()) } or
+  TTranslatedX86Mov(X86::Mov mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movsd(X86::Movsd mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movq(X86::Movq mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movss(X86::Movss mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movzx(X86::Movzx mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movsxd(X86::Movsxd mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movsx(X86::Movsx mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movdqu(X86::Movdqu mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movdqa(X86::Movdqa mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movaps(X86::Movaps mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Movups(X86::Movups mov) { shouldTranslateX86Instr(mov) } or
+  TTranslatedX86Push(X86::Push push) { shouldTranslateX86Instr(push) } or
+  TTranslatedX86Test(X86::Test test) { shouldTranslateX86Instr(test) } or
+  TTranslatedX86ConditionalJump(X86::ConditionalJumpInstruction cjmp) {
     shouldTranslateX86Instr(cjmp)
   } or
-  TTranslatedX86Cmp(Raw::X86Cmp cmp) { shouldTranslateX86Instr(cmp) } or
-  TTranslatedX86Lea(Raw::X86Lea lea) { shouldTranslateX86Instr(lea) } or
-  TTranslatedX86Pop(Raw::X86Pop pop) { shouldTranslateX86Instr(pop) } or
-  TTranslatedX86Ret(Raw::X86Ret ret) { shouldTranslateX86Instr(ret) } or
-  TTranslatedX86Dec(Raw::X86Dec dec) { shouldTranslateX86Instr(dec) } or
-  TTranslatedX86Inc(Raw::X86Inc inc) { shouldTranslateX86Instr(inc) } or
-  TTranslatedX86Nop(Raw::X86Nop nop) { shouldTranslateX86Instr(nop) } or
-  TTranslatedX86Bt(Raw::X86Bt bt) { shouldTranslateX86Instr(bt) } or
-  TTranslatedX86Btr(Raw::X86Btr btr) { shouldTranslateX86Instr(btr) } or
-  TTranslatedX86Neg(Raw::X86Neg neg) { shouldTranslateX86Instr(neg) } or
-  TTranslatedCilNop(Raw::CilNop nop) { shouldTranslateCilInstr(nop) } or
-  TTranslatedCilLdc(Raw::CilLoadConstant ldc) { shouldTranslateCilInstr(ldc) } or
-  TTranslatedCilStloc(Raw::CilStoreLocal stloc) { shouldTranslateCilInstr(stloc) } or
-  TTranslatedCilLdloc(Raw::CilLoadLocal ldloc) { shouldTranslateCilInstr(ldloc) } or
-  TTranslatedCilUnconditionalBranch(Raw::CilUnconditionalBranchInstruction br) {
+  TTranslatedX86Cmp(X86::Cmp cmp) { shouldTranslateX86Instr(cmp) } or
+  TTranslatedX86Lea(X86::Lea lea) { shouldTranslateX86Instr(lea) } or
+  TTranslatedX86Pop(X86::Pop pop) { shouldTranslateX86Instr(pop) } or
+  TTranslatedX86Ret(X86::Ret ret) { shouldTranslateX86Instr(ret) } or
+  TTranslatedX86Dec(X86::Dec dec) { shouldTranslateX86Instr(dec) } or
+  TTranslatedX86Inc(X86::Inc inc) { shouldTranslateX86Instr(inc) } or
+  TTranslatedX86Nop(X86::Nop nop) { shouldTranslateX86Instr(nop) } or
+  TTranslatedX86Bt(X86::Bt bt) { shouldTranslateX86Instr(bt) } or
+  TTranslatedX86Btr(X86::Btr btr) { shouldTranslateX86Instr(btr) } or
+  TTranslatedX86Neg(X86::Neg neg) { shouldTranslateX86Instr(neg) } or
+  TTranslatedCilNop(Cil::Nop nop) { shouldTranslateCilInstr(nop) } or
+  TTranslatedCilLdc(Cil::LoadConstant ldc) { shouldTranslateCilInstr(ldc) } or
+  TTranslatedCilStloc(Cil::StoreLocal stloc) { shouldTranslateCilInstr(stloc) } or
+  TTranslatedCilLdloc(Cil::LoadLocal ldloc) { shouldTranslateCilInstr(ldloc) } or
+  TTranslatedCilUnconditionalBranch(Cil::UnconditionalBranchInstruction br) {
     shouldTranslateCilInstr(br)
   } or
-  TTranslatedCilArithmeticInstruction(Raw::CilArithmeticInstruction arith) {
+  TTranslatedCilArithmeticInstruction(Cil::ArithmeticInstruction arith) {
     shouldTranslateCilInstr(arith)
   } or
-  TTranslatedCilRelationalInstruction(Raw::CilRelationalInstruction rel) {
+  TTranslatedCilRelationalInstruction(Cil::RelationalInstruction rel) {
     shouldTranslateCilInstr(rel)
   } or
-  TTranslatedCilBooleanBranchInstruction(Raw::CilBooleanBranchInstruction cbr) {
+  TTranslatedCilBooleanBranchInstruction(Cil::BooleanBranchInstruction cbr) {
     shouldTranslateCilInstr(cbr)
   } or
-  TTranslatedCilRet(Raw::CilIl_ret ret) { shouldTranslateCilInstr(ret) } or
-  TTranslatedCilCall(Raw::CilCall call) { shouldTranslateCilInstr(call) } or
-  TTranslatedCilLoadString(Raw::CilLdstr ldstr) { shouldTranslateCilInstr(ldstr) } or
-  TTranslatedCilParameter(Raw::CilParameter param) { shouldTranslateCilParameter(param) } or
-  TTranslatedCilLoadArg(Raw::CilLoadArgument ldstr) { shouldTranslateCilInstr(ldstr) } or
-  TTranslatedCilLoadIndirect(Raw::CilLoadIndirectInstruction ldind) {
-    shouldTranslateCilInstr(ldind)
-  } or
-  TTranslatedCilStoreIndirect(Raw::CilStoreIndirectInstruction stind) {
+  TTranslatedCilRet(Cil::Il_ret ret) { shouldTranslateCilInstr(ret) } or
+  TTranslatedCilCall(Cil::Call call) { shouldTranslateCilInstr(call) } or
+  TTranslatedCilLoadString(Cil::Ldstr ldstr) { shouldTranslateCilInstr(ldstr) } or
+  TTranslatedCilParameter(Cil::Parameter param) { shouldTranslateCilParameter(param) } or
+  TTranslatedCilLoadArg(Cil::LoadArgument ldstr) { shouldTranslateCilInstr(ldstr) } or
+  TTranslatedCilLoadIndirect(Cil::LoadIndirectInstruction ldind) { shouldTranslateCilInstr(ldind) } or
+  TTranslatedCilStoreIndirect(Cil::StoreIndirectInstruction stind) {
     shouldTranslateCilInstr(stind)
   } or
-  TTranslatedCilType(Raw::CilType type) { shouldTranslatedCilType(type) } or
-  TTranslatedNewObject(Raw::CilNewobj newObj) { shouldTranslateCilInstr(newObj) } or
-  TTranslatedDup(Raw::CilDup dup) { shouldTranslateCilInstr(dup) } or
-  TTranslatedCilStoreField(Raw::CilStfld store) { shouldTranslateCilInstr(store) } or
-  TTranslatedCilLoadField(Raw::CilLdfld load) { shouldTranslateCilInstr(load) } or
+  TTranslatedCilType(Cil::Type type) { shouldTranslatedCilType(type) } or
+  TTranslatedNewObject(Cil::Newobj newObj) { shouldTranslateCilInstr(newObj) } or
+  TTranslatedDup(Cil::Dup dup) { shouldTranslateCilInstr(dup) } or
+  TTranslatedCilStoreField(Cil::Stfld store) { shouldTranslateCilInstr(store) } or
+  TTranslatedCilLoadField(Cil::Ldfld load) { shouldTranslateCilInstr(load) } or
   // JVM translated elements
-  TTranslatedJvmMethod(Raw::JvmMethod m) { shouldTranslateJvmMethod(m) } or
-  TTranslatedJvmType(Raw::JvmType t) { shouldTranslateJvmType(t) } or
-  TTranslatedJvmParameter(Raw::JvmParameter p) { shouldTranslateJvmParameter(p) } or
-  TTranslatedJvmInvoke(Raw::JvmInvoke invoke) { shouldTranslateJvmInstr(invoke) } or
-  TTranslatedJvmReturn(Raw::JvmReturn ret) { shouldTranslateJvmInstr(ret) } or
-  TTranslatedJvmLoadLocal(Raw::JvmLoadLocal load) { shouldTranslateJvmInstr(load) } or
-  TTranslatedJvmStoreLocal(Raw::JvmStoreLocal store) { shouldTranslateJvmInstr(store) } or
-  TTranslatedJvmBranch(Raw::JvmConditionalBranch branch) { shouldTranslateJvmInstr(branch) } or
-  TTranslatedJvmGoto(Raw::JvmUnconditionalBranch goto) { shouldTranslateJvmInstr(goto) } or
-  TTranslatedJvmArithmetic(Raw::JvmArithmeticInstruction arith) { shouldTranslateJvmInstr(arith) } or
-  TTranslatedJvmFieldAccess(Raw::JvmFieldAccess field) { shouldTranslateJvmInstr(field) } or
-  TTranslatedJvmNew(Raw::JvmNew newObj) { shouldTranslateJvmInstr(newObj) } or
-  TTranslatedJvmDup(Raw::JvmDupInstruction dup) { shouldTranslateJvmInstr(dup) } or
-  TTranslatedJvmPop(Raw::JvmPopInstruction pop) { shouldTranslateJvmInstr(pop) } or
-  TTranslatedJvmNop(Raw::JvmNop nop) { shouldTranslateJvmInstr(nop) } or
-  TTranslatedJvmLoadConstant(Raw::JvmLoadConstant ldc) { shouldTranslateJvmInstr(ldc) }
+  TTranslatedJvmMethod(Jvm::Method m) { shouldTranslateJvmMethod(m) } or
+  TTranslatedJvmType(Jvm::Type t) { shouldTranslateJvmType(t) } or
+  TTranslatedJvmParameter(Jvm::Parameter p) { shouldTranslateJvmParameter(p) } or
+  TTranslatedJvmInvoke(Jvm::Invoke invoke) { shouldTranslateJvmInstr(invoke) } or
+  TTranslatedJvmReturn(Jvm::Return ret) { shouldTranslateJvmInstr(ret) } or
+  TTranslatedJvmLoadLocal(Jvm::LoadLocal load) { shouldTranslateJvmInstr(load) } or
+  TTranslatedJvmStoreLocal(Jvm::StoreLocal store) { shouldTranslateJvmInstr(store) } or
+  TTranslatedJvmBranch(Jvm::ConditionalBranch branch) { shouldTranslateJvmInstr(branch) } or
+  TTranslatedJvmGoto(Jvm::UnconditionalBranch goto) { shouldTranslateJvmInstr(goto) } or
+  TTranslatedJvmArithmetic(Jvm::ArithmeticInstruction arith) { shouldTranslateJvmInstr(arith) } or
+  TTranslatedJvmFieldAccess(Jvm::FieldAccess field) { shouldTranslateJvmInstr(field) } or
+  TTranslatedJvmNew(Jvm::New newObj) { shouldTranslateJvmInstr(newObj) } or
+  TTranslatedJvmDup(Jvm::DupInstruction dup) { shouldTranslateJvmInstr(dup) } or
+  TTranslatedJvmPop(Jvm::PopInstruction pop) { shouldTranslateJvmInstr(pop) } or
+  TTranslatedJvmNop(Jvm::Nop nop) { shouldTranslateJvmInstr(nop) } or
+  TTranslatedJvmLoadConstant(Jvm::LoadConstant ldc) { shouldTranslateJvmInstr(ldc) }
 
-TranslatedElement getTranslatedElement(Raw::Element raw) {
+TranslatedElement getTranslatedElement(Element raw) {
   result.getRawElement() = raw and
   result.producesResult()
 }
 
-TranslatedInstruction getTranslatedInstruction(Raw::Element raw) {
+TranslatedInstruction getTranslatedInstruction(Element raw) {
   result.getRawElement() = raw and
   result.producesResult()
 }
 
-TranslatedCilInstruction getTranslatedCilInstruction(Raw::CilInstruction raw) {
+TranslatedCilInstruction getTranslatedCilInstruction(Cil::Instruction raw) {
   result.getRawElement() = raw and
   result.producesResult()
 }
 
-TranslatedJvmInstruction getTranslatedJvmInstruction(Raw::JvmInstruction raw) {
+TranslatedJvmInstruction getTranslatedJvmInstruction(Jvm::Instruction raw) {
   result.getRawElement() = raw and
   result.producesResult()
 }
@@ -281,7 +279,7 @@ abstract class TranslatedElement extends TTranslatedElement {
    *
    * This predicate is important for linking back to the original AST.
    */
-  abstract Raw::Element getRawElement();
+  abstract Element getRawElement();
 
   /**
    * Gets the instruction that should be the successor of the instruction with the given tag
