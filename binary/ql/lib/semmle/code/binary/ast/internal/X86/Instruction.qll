@@ -1,5 +1,5 @@
-private import semmle.code.binary.ast.Sections as Sections
-private import semmle.code.binary.ast.Headers as Headers
+import Sections
+import Headers
 private import semmle.code.binary.ast.Location
 private import semmle.code.binary.ast.instructions
 
@@ -89,7 +89,7 @@ module MakeInstructions<InstructionInputSig InstructionInput> {
     }
 
     QlBuiltins::BigInt getVirtualAddress() {
-      result = any(Sections::TextSection s).getVirtualAddress().toBigInt() + this.getIndex()
+      result = any(TextSection s).getVirtualAddress().toBigInt() + this.getIndex()
     }
 
     int getLength() { instruction_length(this, result) }
@@ -4173,14 +4173,12 @@ private module Pre {
       final override BaseInstruction getTarget() {
         exists(
           QlBuiltins::BigInt rip, QlBuiltins::BigInt effectiveVA,
-          QlBuiltins::BigInt offsetWithinSection, Sections::RDataSection rdata,
-          QlBuiltins::BigInt address
+          QlBuiltins::BigInt offsetWithinSection, RDataSection rdata, QlBuiltins::BigInt address
         |
           rip = this.getVirtualAddress() + this.getLength().toBigInt() and
           effectiveVA = rip + displacement.toBigInt() and
           offsetWithinSection = effectiveVA - rdata.getVirtualAddress().toBigInt() and
-          address =
-            rdata.read8Bytes(offsetWithinSection) - any(Headers::OptionalHeader h).getImageBase() and
+          address = rdata.read8Bytes(offsetWithinSection) - any(OptionalHeader h).getImageBase() and
           result.getVirtualAddress() = address
         )
       }
@@ -4210,15 +4208,11 @@ private module Pre {
 }
 
 private int getOffsetOfEntryPoint() {
-  result =
-    any(Headers::OptionalHeader x).getEntryPoint() -
-      any(Sections::TextSection s).getVirtualAddress()
+  result = any(OptionalHeader x).getEntryPoint() - any(TextSection s).getVirtualAddress()
 }
 
 private int getOffsetOfAnExportedFunction() {
-  result =
-    any(Sections::ExportTableEntry e).getAddress() -
-      any(Sections::TextSection s).getVirtualAddress()
+  result = any(ExportTableEntry e).getAddress() - any(TextSection s).getVirtualAddress()
 }
 
 private module Input implements InstructionInputSig {

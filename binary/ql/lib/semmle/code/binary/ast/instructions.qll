@@ -1,6 +1,4 @@
 private import binary
-private import Headers
-private import Sections
 private import codeql.util.Unit
 
 private class TElement =
