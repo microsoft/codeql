@@ -67,9 +67,7 @@ module SsaFlow {
     )
   }
 
-  predicate localFlowStep(
-    SsaImpl::SsaInput::SourceVariable v, Node nodeFrom, Node nodeTo, boolean isUseStep
-  ) {
+  predicate localFlowStep(Variable v, Node nodeFrom, Node nodeTo, boolean isUseStep) {
     SsaFlow::localFlowStep(v, asNode(nodeFrom), asNode(nodeTo), isUseStep)
   }
 }
