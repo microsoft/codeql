@@ -155,19 +155,13 @@ private module ControlFlowReachable<ControlFlowReachableInputSig Input> {
  */
 private module InstructionInput implements Transform<Instruction1>::TransformInputSig {
   // ------------------------------------------------
-  class EitherOperandTagOrOperandTag = Either<Instruction1::OperandTag, OperandTag>::Either;
+  private class EitherOperandTagOrOperandTag = Either<Instruction1::OperandTag, OperandTag>::Either;
 
-  class EitherInstructionTranslatedElementTagPair =
+  private class EitherInstructionTranslatedElementTagPair =
     Either<Instruction1::Instruction, TranslatedElementTagPair>::Either;
 
-  class EitherVariableOrTranslatedElementVariablePair =
-    Either<Instruction1::Variable, EitherTranslatedElementVariablePairOrFunctionLocalVariablePair>::Either;
-
-  class OptionEitherVariableOrTranslatedElementPair =
-    Option<EitherVariableOrTranslatedElementVariablePair>::Option;
-
-  class EitherTranslatedElementVariablePairOrFunctionLocalVariablePair =
-    Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either;
+  private class EitherVariableOrTranslatedElementVariablePair =
+    Either<Instruction1::Variable, Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either>::Either;
 
   private newtype TOperandTag =
     ArgOperand(int index) {
@@ -550,7 +544,8 @@ private module InstructionInput implements Transform<Instruction1>::TransformInp
     );
 
     abstract predicate hasInstruction(
-      Opcode opcode, InstructionTag tag, OptionEitherVariableOrTranslatedElementPair v
+      Opcode opcode, InstructionTag tag,
+      Option<EitherVariableOrTranslatedElementVariablePair>::Option v
     );
 
     abstract string toString();
@@ -622,7 +617,8 @@ private module InstructionInput implements Transform<Instruction1>::TransformInp
     }
 
     override predicate hasInstruction(
-      Opcode opcode, InstructionTag tag, OptionEitherVariableOrTranslatedElementPair v
+      Opcode opcode, InstructionTag tag,
+      Option<EitherVariableOrTranslatedElementVariablePair>::Option v
     ) {
       tag = CmpDefTag(kind) and
       opcode instanceof Sub and
@@ -715,7 +711,8 @@ private module InstructionInput implements Transform<Instruction1>::TransformInp
     }
 
     override predicate hasInstruction(
-      Opcode opcode, InstructionTag tag, OptionEitherVariableOrTranslatedElementPair v
+      Opcode opcode, InstructionTag tag,
+      Option<EitherVariableOrTranslatedElementVariablePair>::Option v
     ) {
       opcode instanceof Init and
       exists(Instruction1::Variable var |
