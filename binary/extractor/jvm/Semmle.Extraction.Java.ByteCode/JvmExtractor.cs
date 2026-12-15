@@ -2,6 +2,7 @@ using System.IO.Compression;
 using IKVM.ByteCode;
 using IKVM.ByteCode.Decoding;
 using Semmle.Extraction.Java.ByteCode.Trap;
+using Label = Semmle.Extraction.Java.ByteCode.Trap.Label;
 
 namespace Semmle.Extraction.Java.ByteCode;
 
@@ -11,8 +12,8 @@ namespace Semmle.Extraction.Java.ByteCode;
 public class JvmExtractor
 {
     private readonly TrapWriter trap;
-    private readonly Dictionary<string, int> classIds = new();
-    private readonly Dictionary<string, int> methodIds = new();
+    private readonly Dictionary<string, Label> classIds = new();
+    private readonly Dictionary<string, Label> methodIds = new();
 
     public JvmExtractor(TrapWriter trapWriter)
     {
@@ -56,7 +57,8 @@ public class JvmExtractor
             stream.CopyTo(ms);
 
             var classBytes = ms.ToArray();
-            ExtractClassBytes(classBytes, entry.FullName);
+            // Include the jar in the path, as different jars can contain entries with the same path.
+            ExtractClassBytes(classBytes, $"{jarPath}!/{entry.FullName}");
         }
     }
 
@@ -83,7 +85,8 @@ public class JvmExtractor
     private void ExtractClass(ClassFile classFile, string sourcePath)
     {
         // Write file info
-        var fileId = trap.GetId();
+        // Files are keyed by their path, like in the C# extractor.
+        var fileId = trap.DefineLabel($"{sourcePath};sourcefile");
         trap.WriteTuple("files", fileId, sourcePath);
 
         // Get class name from constant pool - ClassConstant now has Name directly resolved
@@ -91,7 +94,7 @@ public class JvmExtractor
         var className = thisClassConstant.Name ?? "UnknownClass";
 
         // Extract type (class/interface/enum)
-        var typeId = trap.GetId();
+        var typeId = trap.DefineFreshLabel();
         var packageName = GetPackageName(className);
         var simpleName = GetSimpleName(className);
 
@@ -114,18 +117,18 @@ public class JvmExtractor
         }
     }
 
-    private void ExtractField(Field field, int typeId, ClassFile classFile)
+    private void ExtractField(Field field, Label typeId, ClassFile classFile)
     {
-        var fieldId = trap.GetId();
+        var fieldId = trap.DefineFreshLabel();
         var fieldNameUtf8 = classFile.Constants.Get(field.Name);
         var fieldName = fieldNameUtf8.Value;
 
         trap.WriteTuple("fields", fieldId, fieldName, typeId);
     }
 
-    private void ExtractMethod(Method method, int typeId, ClassFile classFile, string className)
+    private void ExtractMethod(Method method, Label typeId, ClassFile classFile, string className)
     {
-        var methodId = trap.GetId();
+        var methodId = trap.DefineFreshLabel();
 
         var methodNameUtf8 = classFile.Constants.Get(method.Name);
         var methodName = methodNameUtf8.Value;
@@ -166,7 +169,7 @@ public class JvmExtractor
         }
     }
 
-    private void ExtractParameters(int methodId, string descriptor, bool isStatic)
+    private void ExtractParameters(Label methodId, string descriptor, bool isStatic)
     {
         // Parse method descriptor like "(Ljava/lang/String;I)V"
         // Parameters are between ( and )
@@ -187,14 +190,14 @@ public class JvmExtractor
         if (!isStatic)
         {
             // Add implicit 'this' parameter
-            var thisParamId = trap.GetId();
+            var thisParamId = trap.DefineFreshLabel();
             trap.WriteTuple("jvm_parameter", thisParamId, methodId, 0, "#this", "Lthis;");
         }
 
         int i = 0;
         while (i < paramPart.Length)
         {
-            var paramId = trap.GetId();
+            var paramId = trap.DefineFreshLabel();
             string paramDescriptor;
 
             char c = paramPart[i];
@@ -278,7 +281,7 @@ public class JvmExtractor
         }
     }
 
-    private void ExtractCode(IKVM.ByteCode.Decoding.Attribute attr, int methodId, ClassFile classFile, bool isStatic)
+    private void ExtractCode(IKVM.ByteCode.Decoding.Attribute attr, Label methodId, ClassFile classFile, bool isStatic)
     {
         // The Code attribute contains bytecode - need to use ClassFormatReader
         var reader = new ClassFormatReader(attr.Data);
@@ -291,7 +294,7 @@ public class JvmExtractor
 
         while (decoder.TryReadNext(out var instr))
         {
-            var instrId = trap.GetId();
+            var instrId = trap.DefineFreshLabel();
             var opcode = (int)instr.OpCode;
             var offset = instr.Offset;
 
@@ -308,7 +311,7 @@ public class JvmExtractor
         // Extract exception handlers
         foreach (var handler in codeAttr.ExceptionTable)
         {
-            var handlerId = trap.GetId();
+            var handlerId = trap.DefineFreshLabel();
             string catchType = "";
             
             if (!handler.CatchType.IsNil)
@@ -322,7 +325,7 @@ public class JvmExtractor
         }
     }
 
-    private void ExtractInstructionOperands(Instruction instr, int instrId, int offset, ClassFile classFile)
+    private void ExtractInstructionOperands(Instruction instr, Label instrId, int offset, ClassFile classFile)
     {
         switch (instr.OpCode)
         {
@@ -571,7 +574,7 @@ public class JvmExtractor
         }
     }
 
-    private void ExtractFieldRef(Instruction instr, int instrId, ClassFile classFile)
+    private void ExtractFieldRef(Instruction instr, Label instrId, ClassFile classFile)
     {
         try
         {
@@ -602,7 +605,7 @@ public class JvmExtractor
         }
     }
 
-    private void ExtractMethodRef(Instruction instr, int instrId, ClassFile classFile)
+    private void ExtractMethodRef(Instruction instr, Label instrId, ClassFile classFile)
     {
         try
         {
@@ -669,7 +672,7 @@ public class JvmExtractor
         }
     }
 
-    private void ExtractTypeRef(ConstantHandle constHandle, int instrId, ClassFile classFile)
+    private void ExtractTypeRef(ConstantHandle constHandle, Label instrId, ClassFile classFile)
     {
         try
         {
@@ -686,7 +689,7 @@ public class JvmExtractor
         }
     }
 
-    private void ExtractTableSwitch(TableSwitchInstruction ts, int instrId, int baseOffset)
+    private void ExtractTableSwitch(TableSwitchInstruction ts, Label instrId, int baseOffset)
     {
         trap.WriteTuple("jvm_switch_default", instrId, baseOffset + ts.DefaultTarget);
 
@@ -701,7 +704,7 @@ public class JvmExtractor
         }
     }
 
-    private void ExtractLookupSwitch(LookupSwitchInstruction ls, int instrId, int baseOffset)
+    private void ExtractLookupSwitch(LookupSwitchInstruction ls, Label instrId, int baseOffset)
     {
         trap.WriteTuple("jvm_switch_default", instrId, baseOffset + ls.DefaultTarget);
 

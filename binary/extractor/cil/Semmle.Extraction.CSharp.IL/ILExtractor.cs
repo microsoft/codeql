@@ -9,8 +9,8 @@ namespace Semmle.Extraction.CSharp.IL;
 /// </summary>
 public class ILExtractor {
   private readonly TrapWriter trap;
-  private readonly Dictionary<string, int> methodIds = new();
-  private readonly Dictionary<string, int> typeIds = new();
+  private readonly Dictionary<string, Label> methodIds = new();
+  private readonly Dictionary<string, Label> typeIds = new();
 
   public ILExtractor(TrapWriter trapWriter) {
     trap = trapWriter;
@@ -22,11 +22,12 @@ public class ILExtractor {
     // Read and process the assembly in a scoped block so it's disposed before file copy
     using (var assembly = AssemblyDefinition.ReadAssembly(dllPath)) {
       // Write file info
-      var fileId = trap.GetId();
+      // Files are keyed by their path, like in the C# extractor.
+    var fileId = trap.DefineLabel($"{dllPath};sourcefile");
       trap.WriteTuple("files", fileId, dllPath);
 
       // Write assembly info
-      var assemblyId = trap.GetId();
+      var assemblyId = trap.DefineFreshLabel();
       trap.WriteTuple("assemblies", assemblyId, fileId, assembly.Name.Name,
                       assembly.Name.Version.ToString());
 
@@ -57,7 +58,7 @@ public class ILExtractor {
   }
 
   private void ExtractType(TypeDefinition type) {
-    var typeId = trap.GetId();
+    var typeId = trap.DefineFreshLabel();
     typeIds[type.FullName] = typeId;
 
     // For nested types, we need to construct proper namespace and name
@@ -87,7 +88,6 @@ public class ILExtractor {
 
     // Extract fields
     foreach (var field in type.Fields) {
-      var fieldId = trap.GetId();
       ExtractField(field, typeId);
     }
 
@@ -99,8 +99,8 @@ public class ILExtractor {
     }
   }
 
-  private void ExtractMethod(MethodDefinition method, int typeId) {
-    var methodId = trap.GetId();
+  private void ExtractMethod(MethodDefinition method, Label typeId) {
+    var methodId = trap.DefineFreshLabel();
     var methodKey = $"{method.DeclaringType.FullName}.{method.Name}";
     methodIds[methodKey] = methodId;
 
@@ -125,7 +125,7 @@ public class ILExtractor {
     int paramStartIndex = 0;
     if (!method.IsStatic)
     {
-      var thisId = trap.GetId();
+      var thisId = trap.DefineFreshLabel();
       trap.WriteTuple("il_parameter", thisId, methodId, 0, "#this");
       // We set the index for the actual parameters to start at 1
       // so that we don't get overlapping indices.
@@ -134,23 +134,23 @@ public class ILExtractor {
 
     for(int i = 0; i < method.Parameters.Count; i++) {
       var param = method.Parameters[i];
-      var paramId = trap.GetId();
+      var paramId = trap.DefineFreshLabel();
       trap.WriteTuple("il_parameter", paramId, methodId, i + paramStartIndex, param.Name);
     }
   }
 
-  private void ExtractField(FieldDefinition field, int typeId) {
-    var fieldId = trap.GetId();
+  private void ExtractField(FieldDefinition field, Label typeId) {
+    var fieldId = trap.DefineFreshLabel();
     trap.WriteTuple("fields", fieldId, field.Name, typeId);
   }
 
-  private void ExtractMethodBody(MethodDefinition method, int methodId) {
+  private void ExtractMethodBody(MethodDefinition method, Label methodId) {
     var body = method.Body;
 
     // Extract local variables
     if (body.HasVariables) {
       foreach (var variable in body.Variables) {
-        var varId = trap.GetId();
+        var varId = trap.DefineFreshLabel();
         trap.WriteTuple("il_local_variable", varId, methodId, variable.Index, 
                         variable.VariableType.FullName);
       }
@@ -159,7 +159,7 @@ public class ILExtractor {
     // Write each IL instruction
     var index = 0;
     foreach (var instruction in body.Instructions) {
-      var instrId = trap.GetId();
+      var instrId = trap.DefineFreshLabel();
 
       // Basic instruction info
       // This is super dumb: The instruction.OpCode returns a short instead of a ushort. So without the
@@ -222,7 +222,7 @@ public class ILExtractor {
     // Exception handlers
     if (body.HasExceptionHandlers) {
       foreach (var handler in body.ExceptionHandlers) {
-        var handlerId = trap.GetId();
+        var handlerId = trap.DefineFreshLabel();
         trap.WriteTuple("il_exception_handler", handlerId, methodId,
                         handler.HandlerType.ToString(), handler.TryStart.Offset,
                         handler.TryEnd?.Offset ?? -1,

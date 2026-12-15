@@ -58,8 +58,8 @@ class Program
         int successCount = 0;
         int errorCount = 0;
 
-        // Use a single TRAP file for all extractions to ensure globally unique IDs
-        // This prevents ID collisions when CodeQL imports multiple TRAP files
+        // Use a single TRAP file for all extractions. (Entities are referred to by TRAP labels, so
+        // their IDs would not collide with those from other TRAP files either.)
         var outputPath = Path.Combine(trapDir, "jvm-extraction.trap");
         
         using (var trapWriter = new TrapWriter(outputPath))
