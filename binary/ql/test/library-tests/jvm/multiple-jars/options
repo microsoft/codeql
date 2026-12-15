@@ -1,0 +1,6 @@
+# Two jars containing a class file with the same path. The classes are compiled into `bin`
+# (rather than `out`), so that only the jars are extracted.
+binary-test-compile: javac --release 17 -g:none -d bin/first first/Main.java
+binary-test-compile: javac --release 17 -g:none -d bin/second second/Main.java
+binary-test-compile: jar --create --file out/first.jar -C bin/first .
+binary-test-compile: jar --create --file out/second.jar -C bin/second .
