@@ -57,7 +57,8 @@ public class JvmExtractor
             stream.CopyTo(ms);
 
             var classBytes = ms.ToArray();
-            ExtractClassBytes(classBytes, entry.FullName);
+            // Include the jar in the path, as different jars can contain entries with the same path.
+            ExtractClassBytes(classBytes, $"{jarPath}!/{entry.FullName}");
         }
     }
 

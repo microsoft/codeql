@@ -88,7 +88,6 @@ public class ILExtractor {
 
     // Extract fields
     foreach (var field in type.Fields) {
-      var fieldId = trap.DefineFreshLabel();
       ExtractField(field, typeId);
     }
 

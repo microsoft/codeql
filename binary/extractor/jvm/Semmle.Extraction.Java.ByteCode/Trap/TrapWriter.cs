@@ -138,7 +138,36 @@ public class TrapWriter : IDisposable {
   /// Escapes a string for a TRAP string literal, like the C# extractor does: the only escape
   /// sequence is a doubled quote. (Backslashes have no special meaning in TRAP.)
   /// </summary>
-  private static string EscapeString(string s) => s.Replace("\"", "\"\"");
+  private static string EscapeString(string s) => Truncate(s).Replace("\"", "\"\"");
+
+  /// <summary>
+  /// The maximum number of UTF-8 bytes of a string in a TRAP file, like in the C# extractor.
+  /// </summary>
+  private const int MaxStringBytes = 1 << 20;
+
+  /// <summary>
+  /// Truncates a string so that its UTF-8 encoding does not exceed `MaxStringBytes` bytes, without
+  /// splitting a surrogate pair.
+  /// </summary>
+  private static string Truncate(string s) {
+    if (Encoding.UTF8.GetMaxByteCount(s.Length) <= MaxStringBytes ||
+        Encoding.UTF8.GetByteCount(s) <= MaxStringBytes) {
+      return s;
+    }
+
+    var bytes = 0;
+    var length = 0;
+    while (length < s.Length) {
+      var charCount = char.IsSurrogatePair(s, length) ? 2 : 1;
+      var byteCount = Encoding.UTF8.GetByteCount(s.AsSpan(length, charCount));
+      if (bytes + byteCount > MaxStringBytes) {
+        break;
+      }
+      bytes += byteCount;
+      length += charCount;
+    }
+    return s[..length];
+  }
 
   public void Dispose() {
     writer.Dispose();
