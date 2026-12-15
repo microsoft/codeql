@@ -2,7 +2,7 @@
 <qhelp>
 
 <overview>
-    <p>Using non-cryptographic random number generators for security-sensitive operations can compromise security. `Get-Random` and `System.Random` are not suitable for generating cryptographic keys, security tokens, or other security-critical random values.</p>
+    <p>Using non-cryptographic random number generators or predictable values for security-sensitive operations can compromise security. <code>Get-Random</code>, <code>System.Random</code>, and the predictable <code>System.Environment.TickCount</code> and <code>TickCount64</code> properties are not suitable for generating cryptographic keys, security tokens, or other security-critical random values.</p>
 </overview>
 
 <recommendation>
