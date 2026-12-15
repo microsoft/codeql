@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 
 namespace Semmle.Extraction.Java.ByteCode.Trap;
 
@@ -9,7 +10,7 @@ namespace Semmle.Extraction.Java.ByteCode.Trap;
 public class TrapWriter : IDisposable {
   private readonly TextWriter writer;
   private readonly string trapFilePath;
-  private int nextId = 1;
+  private int nextLabel = 1;
 
   public TrapWriter(string outputPath) {
     trapFilePath = outputPath;
@@ -22,10 +23,47 @@ public class TrapWriter : IDisposable {
   }
 
   /// <summary>
-  /// Get a unique ID for an entity.
+  /// Defines a label for a new entity (`#n=*`), which is distinct from all other entities.
+  /// Like in the C# extractor, entities are referred to by labels rather than by raw integer
+  /// IDs: the TRAP importer would take raw integers as global database IDs, which would collide
+  /// with the IDs of entities from other TRAP files.
   /// </summary>
-  public int GetId() {
-    return nextId++;
+  public Label DefineFreshLabel() {
+    var label = new Label(nextLabel++);
+    writer.WriteLine($"{label}=*");
+    return label;
+  }
+
+  /// <summary>
+  /// Defines a label for the entity with the given key (`#n=@"key"`). All labels that are
+  /// defined with the same key, in any TRAP file, refer to the same entity.
+  /// </summary>
+  public Label DefineLabel(string key) {
+    var label = new Label(nextLabel++);
+    writer.Write($"{label}=@\"");
+    writer.Write(EscapeKey(key));
+    writer.WriteLine('"');
+    return label;
+  }
+
+  /// <summary>
+  /// Escapes the characters that have a special meaning in TRAP keys, in the same way as the
+  /// C# extractor's `EscapingTextWriter`.
+  /// </summary>
+  private static string EscapeKey(string key) {
+    var sb = new StringBuilder(key.Length);
+    foreach (var c in key) {
+      sb.Append(c switch {
+        '&' => "&amp;",
+        '{' => "&lbrace;",
+        '}' => "&rbrace;",
+        '"' => "&quot;",
+        '@' => "&commat;",
+        '#' => "&num;",
+        _ => c.ToString(),
+      });
+    }
+    return sb.ToString();
   }
 
   /// <summary>
@@ -48,6 +86,9 @@ public class TrapWriter : IDisposable {
 
   private void WriteValue(object value) {
     switch (value) {
+      case Label label:
+        writer.Write(label);
+        break;
       case int i:
         writer.Write(i);
         break;
@@ -93,14 +134,11 @@ public class TrapWriter : IDisposable {
       writer.Write(".0");
   }
 
-  private string EscapeString(string s) {
-    // Basic escaping for TRAP format
-    return s.Replace("\\", "\\\\")
-        .Replace("\"", "\\\"")
-        .Replace("\n", "\\n")
-        .Replace("\r", "\\r")
-        .Replace("\t", "\\t");
-  }
+  /// <summary>
+  /// Escapes a string for a TRAP string literal, like the C# extractor does: the only escape
+  /// sequence is a doubled quote. (Backslashes have no special meaning in TRAP.)
+  /// </summary>
+  private static string EscapeString(string s) => s.Replace("\"", "\"\"");
 
   public void Dispose() {
     writer.Dispose();
