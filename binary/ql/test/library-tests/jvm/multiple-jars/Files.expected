@@ -1,1 +1,2 @@
-| test/Main.class |
+| first.jar!/test/Main.class |
+| second.jar!/test/Main.class |
