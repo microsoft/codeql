@@ -1,0 +1,14 @@
+| testpackage.LoadFromFieldClass.<init> | invokespecial | java.lang.Object.<init> | 0 |
+| testpackage.LoadFromFieldClass.loadFromField | invokespecial | testpackage.WriteToField.<init> | 1 |
+| testpackage.SimpleClass.<init> | invokespecial | java.lang.Object.<init> | 0 |
+| testpackage.SimpleClass.callsOtherMethod | invokevirtual | testpackage.SimpleClass.simpleMethod | 0 |
+| testpackage.SimpleClass.createObject | invokespecial | testpackage.WriteToField.<init> | 1 |
+| testpackage.SimpleClass.exceptionTest | invokespecial | java.lang.IllegalStateException.<init> | 1 |
+| testpackage.SimpleClass.exceptionTest | invokevirtual | java.io.PrintStream.println | 1 |
+| testpackage.SimpleClass.exceptionTest | invokevirtual | java.lang.IllegalStateException.getMessage | 0 |
+| testpackage.SimpleClass.interfaceCall | invokeinterface | java.util.List.size | 0 |
+| testpackage.SimpleClass.loopExample | invokevirtual | java.io.PrintStream.println | 1 |
+| testpackage.SimpleClass.simpleMethod | invokevirtual | java.io.PrintStream.println | 1 |
+| testpackage.SimpleClass.synchronizedMethod | invokevirtual | java.io.PrintStream.println | 1 |
+| testpackage.SimpleClass.typeCheckTest | invokevirtual | java.io.PrintStream.println | 1 |
+| testpackage.WriteToField.<init> | invokespecial | java.lang.Object.<init> | 0 |

@@ -12,19 +12,13 @@ private import codeql.ssa.Ssa as SsaImpl
 
 module InstructionInput implements Transform<Instruction0>::TransformInputSig {
   // ------------------------------------------------
-  class EitherInstructionTranslatedElementTagPair =
+  private class EitherInstructionTranslatedElementTagPair =
     Either<Instruction0::Instruction, TranslatedElementTagPair>::Either;
 
-  class EitherOperandTagOrOperandTag = Either<Instruction0::OperandTag, OperandTag>::Either;
+  private class EitherOperandTagOrOperandTag = Either<Instruction0::OperandTag, OperandTag>::Either;
 
-  class EitherVariableOrTranslatedElementVariablePair =
-    Either<Instruction0::Variable, EitherTranslatedElementVariablePairOrFunctionLocalVariablePair>::Either;
-
-  class OptionEitherVariableOrTranslatedElementPair =
-    Option<EitherVariableOrTranslatedElementVariablePair>::Option;
-
-  class EitherTranslatedElementVariablePairOrFunctionLocalVariablePair =
-    Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either;
+  private class EitherVariableOrTranslatedElementVariablePair =
+    Either<Instruction0::Variable, Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either>::Either;
 
   private newtype TInstructionTag = SingleTag()
 
@@ -380,7 +374,8 @@ module InstructionInput implements Transform<Instruction0>::TransformInputSig {
     );
 
     abstract predicate hasInstruction(
-      Opcode opcode, InstructionTag tag, OptionEitherVariableOrTranslatedElementPair v
+      Opcode opcode, InstructionTag tag,
+      Option<EitherVariableOrTranslatedElementVariablePair>::Option v
     );
 
     abstract string toString();
@@ -427,7 +422,8 @@ module InstructionInput implements Transform<Instruction0>::TransformInputSig {
     }
 
     override predicate hasInstruction(
-      Opcode opcode, InstructionTag tag, OptionEitherVariableOrTranslatedElementPair v
+      Opcode opcode, InstructionTag tag,
+      Option<EitherVariableOrTranslatedElementVariablePair>::Option v
     ) {
       none()
     }
@@ -507,7 +503,8 @@ module InstructionInput implements Transform<Instruction0>::TransformInputSig {
     }
 
     override predicate hasInstruction(
-      Opcode opcode, InstructionTag tag, OptionEitherVariableOrTranslatedElementPair v
+      Opcode opcode, InstructionTag tag,
+      Option<EitherVariableOrTranslatedElementVariablePair>::Option v
     ) {
       opcode instanceof Copy and
       tag = SingleTag() and

@@ -1,0 +1,48 @@
+name: Prepare binary tests
+description: >
+  Prepares the binary tests (binary/ql/test) in a list of tests for `codeql test run`. It removes
+  the x86 tests, which can only run on Windows, and, if any binary tests remain, builds the binary
+  extractor pack into the CodeQL CLI fetched by the fetch-codeql action. The binary tests compile
+  their sources and extract the result with the extractors in that pack (see
+  binary/ql/test/README.md).
+
+inputs:
+  test-list:
+    description: >
+      A file listing tests to run, one per line, relative to the repository root. The x86 binary
+      tests are removed from it in place.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Remove binary x86 tests
+      id: filter
+      shell: bash
+      env:
+        TEST_LIST: ${{ inputs.test-list }}
+      run: |
+        # The binary x86 tests need MSVC and the x86 extractor, which only exist on Windows.
+        x86_tests='^binary/ql/test/.*/x86/'
+        if grep -q "$x86_tests" "$TEST_LIST"; then
+          echo "Skipping binary x86 tests, which can only run on Windows:"
+          grep "$x86_tests" "$TEST_LIST"
+          grep -v "$x86_tests" "$TEST_LIST" > "$TEST_LIST.tmp" || true
+          mv "$TEST_LIST.tmp" "$TEST_LIST"
+        fi
+        if grep -q '^binary/' "$TEST_LIST"; then
+          echo "binary=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "binary=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Setup dotnet
+      if: steps.filter.outputs.binary == 'true'
+      uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Build the binary extractor pack
+      if: steps.filter.outputs.binary == 'true'
+      shell: bash
+      run: binary/build-macos.sh -qltest -cil -jvm -cliFolder "$CODEQL_FETCHED_CODEQL_PATH"

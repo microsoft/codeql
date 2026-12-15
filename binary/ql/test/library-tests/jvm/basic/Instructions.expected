@@ -1,0 +1,12 @@
+| 0 | iconst_5 | testpackage.SimpleClass.simpleMethod |
+| 1 | istore_1 | testpackage.SimpleClass.simpleMethod |
+| 2 | iload_1 | testpackage.SimpleClass.simpleMethod |
+| 3 | ifle | testpackage.SimpleClass.simpleMethod |
+| 6 | getstatic | testpackage.SimpleClass.simpleMethod |
+| 9 | ldc | testpackage.SimpleClass.simpleMethod |
+| 11 | invokevirtual | testpackage.SimpleClass.simpleMethod |
+| 14 | goto | testpackage.SimpleClass.simpleMethod |
+| 17 | getstatic | testpackage.SimpleClass.simpleMethod |
+| 20 | ldc | testpackage.SimpleClass.simpleMethod |
+| 22 | invokevirtual | testpackage.SimpleClass.simpleMethod |
+| 25 | return | testpackage.SimpleClass.simpleMethod |

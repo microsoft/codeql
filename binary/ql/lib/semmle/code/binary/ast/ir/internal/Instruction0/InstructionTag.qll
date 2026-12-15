@@ -1,6 +1,6 @@
 private import codeql.util.Boolean
 private import semmle.code.binary.ast.ir.internal.Opcode
-private import semmle.code.binary.ast.internal.CilInstructions
+private import semmle.code.binary.ast.internal.Cil.Instruction as Cil
 
 newtype TInstructionTag =
   SingleTag() or
@@ -305,7 +305,7 @@ private newtype TOperandTag =
   TCondJumpTargetTag() or
   TJumpTargetTag() or
   TCilOperandTag(int i) {
-    i = [0 .. max(CilCallOrNewObject call, int k | k = call.getNumberOfArguments() | k)]
+    i = [0 .. max(Cil::CallOrNewObject call, int k | k = call.getNumberOfArguments() | k)]
   }
 
 abstract class OperandTag extends TOperandTag {

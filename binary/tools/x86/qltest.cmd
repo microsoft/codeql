@@ -1,11 +1,6 @@
 @echo off
 
-type NUL && "%CODEQL_DIST%\codeql.exe" database index-files ^
-    --prune=**/*.testproj ^
-    --include-extension=.ps1 ^
-    --size-limit=5m ^
-    --language=powershell ^
-    --working-dir=. ^
-    "%CODEQL_EXTRACTOR_POWERSHELL_WIP_DATABASE%"
+rem Compiles the test's sources and extracts the result. See binary/ql/test/README.md.
+type NUL && "%CODEQL_EXTRACTOR_BINARY_ROOT%\tools\%CODEQL_PLATFORM%\Semmle.Extraction.Binary.QlTest.exe"
 
 exit /b %ERRORLEVEL%

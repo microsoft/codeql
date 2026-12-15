@@ -1,0 +1,5 @@
+| TestNamespace.SimpleClass.LoopExample | 2 | br.s (LoopExample: 2) | 14 |
+| TestNamespace.SimpleClass.LoopExample | 17 | blt.s (LoopExample: 17) | 4 |
+| TestNamespace.SimpleClass.SimpleMethod | 2 | ble.s (SimpleMethod: 2) | 15 |
+| TestNamespace.SimpleClass.SwitchTest | 18 | br.s (SwitchTest: 18) | 38 |
+| TestNamespace.SimpleClass.TypeCheckTest | 8 | brfalse.s (TypeCheckTest: 8) | 16 |

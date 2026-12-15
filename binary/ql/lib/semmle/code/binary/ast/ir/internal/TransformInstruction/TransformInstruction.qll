@@ -11,30 +11,36 @@ private class Opcode = Opcode::Opcode;
 
 module Transform<InstructionSig Input> {
   signature module TransformInputSig {
-    default EitherVariableOrTranslatedElementVariablePair getResultVariable(Input::Instruction instr) {
+    default Either<Input::Variable, Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either>::Either getResultVariable(
+      Input::Instruction instr
+    ) {
       none()
     }
 
-    default EitherVariableOrTranslatedElementVariablePair getOperandVariable(Input::Operand op) {
+    default Either<Input::Variable, Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either>::Either getOperandVariable(
+      Input::Operand op
+    ) {
       none()
     }
 
     default predicate hasAdditionalOperand(
-      Input::Instruction instr, EitherOperandTagOrOperandTag operandTag,
-      EitherVariableOrTranslatedElementVariablePair v
+      Input::Instruction instr, Either<Input::OperandTag, OperandTag>::Either operandTag,
+      Either<Input::Variable, Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either>::Either v
     ) {
       none()
     }
 
     default predicate variableHasOrdering(
-      EitherVariableOrTranslatedElementVariablePair v, int ordering
+      Either<Input::Variable, Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either>::Either v,
+      int ordering
     ) {
       none()
     }
 
     bindingset[oldOrdering]
     default predicate variableHasOrdering(
-      EitherVariableOrTranslatedElementVariablePair v, int ordering, int oldOrdering
+      Either<Input::Variable, Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either>::Either v,
+      int ordering, int oldOrdering
     ) {
       none()
     }
@@ -48,9 +54,9 @@ module Transform<InstructionSig Input> {
     class OperandTag {
       int getIndex();
 
-      EitherOperandTagOrOperandTag getSuccessorTag();
+      Either<Input::OperandTag, OperandTag>::Either getSuccessorTag();
 
-      EitherOperandTagOrOperandTag getPredecessorTag();
+      Either<Input::OperandTag, OperandTag>::Either getPredecessorTag();
 
       string toString();
     }
@@ -66,15 +72,17 @@ module Transform<InstructionSig Input> {
     }
 
     class TranslatedElement {
-      EitherInstructionTranslatedElementTagPair getSuccessor(
+      Either<Input::Instruction, TranslatedElementTagPair>::Either getSuccessor(
         InstructionTag tag, SuccessorType succType
       );
 
-      EitherInstructionTranslatedElementTagPair getInstructionSuccessor(
+      Either<Input::Instruction, TranslatedElementTagPair>::Either getInstructionSuccessor(
         Input::Instruction i, SuccessorType succType
       );
 
-      EitherInstructionTranslatedElementTagPair getReferencedInstruction(InstructionTag tag);
+      Either<Input::Instruction, TranslatedElementTagPair>::Either getReferencedInstruction(
+        InstructionTag tag
+      );
 
       Input::Function getEnclosingFunction();
 
@@ -86,14 +94,15 @@ module Transform<InstructionSig Input> {
 
       predicate hasLocalVariable(LocalVariableTag tag);
 
-      EitherVariableOrTranslatedElementVariablePair getVariableOperand(
-        InstructionTag tag, EitherOperandTagOrOperandTag operandTag
+      Either<Input::Variable, Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either>::Either getVariableOperand(
+        InstructionTag tag, Either<Input::OperandTag, OperandTag>::Either operandTag
       );
 
       Either<Input::Instruction, Input::Operand>::Either getRawElement();
 
       predicate hasInstruction(
-        Opcode opcode, InstructionTag tag, OptionEitherVariableOrTranslatedElementPair v
+        Opcode opcode, InstructionTag tag,
+        Option<Either<Input::Variable, Either<TranslatedElementVariablePair, FunctionLocalVariablePair>::Either>::Either>::Option v
       );
 
       Input::Function getStaticTarget(InstructionTag tag);
@@ -103,27 +112,6 @@ module Transform<InstructionSig Input> {
       string toString();
 
       string getDumpId();
-    }
-
-    // This one only exists because we can't use `Either<Input::Instruction, TranslatedElementTagPair>::Either` in getSuccessor because of https://github.com/github/codeql-core/issues/5091.
-    class EitherInstructionTranslatedElementTagPair {
-      Input::Instruction asLeft();
-
-      TranslatedElementTagPair asRight();
-    }
-
-    // This one only exists because we can't use `Either<Input::Variable, TranslatedElementVariablePair>::Either` in getVariableOperand because of https://github.com/github/codeql-core/issues/5091.
-    class EitherVariableOrTranslatedElementVariablePair {
-      Input::Variable asLeft();
-
-      EitherTranslatedElementVariablePairOrFunctionLocalVariablePair asRight();
-    }
-
-    // This one only exists because we can't use `Option<Either<Input::Variable, TranslatedElementVariablePair>::Either>::Option` in hasInstruction because of https://github.com/github/codeql-core/issues/5091.
-    class OptionEitherVariableOrTranslatedElementPair {
-      predicate isNone();
-
-      EitherVariableOrTranslatedElementVariablePair asSome();
     }
 
     class TranslatedElementTagPair {
@@ -143,29 +131,25 @@ module Transform<InstructionSig Input> {
     }
 
     class FunctionLocalVariablePair {
+      string toString();
+
       Input::Function getFunction();
 
       LocalVariableTag getLocalVariableTag();
     }
 
-    class EitherTranslatedElementVariablePairOrFunctionLocalVariablePair {
-      TranslatedElementVariablePair asLeft();
-
-      FunctionLocalVariablePair asRight();
-    }
-
-    class EitherOperandTagOrOperandTag {
-      Input::OperandTag asLeft();
-
-      OperandTag asRight();
-    }
-
     class TranslatedInstruction extends TranslatedElement {
-      EitherInstructionTranslatedElementTagPair getEntry();
+      Either<Input::Instruction, TranslatedElementTagPair>::Either getEntry();
     }
   }
 
   module Make<TransformInputSig TransformInput> implements InstructionSig {
+    private class EitherInstructionTranslatedElementTagPair =
+      Either<Input::Instruction, TransformInput::TranslatedElementTagPair>::Either;
+
+    private class EitherVariableOrTranslatedElementVariablePair =
+      Either<Input::Variable, Either<TransformInput::TranslatedElementVariablePair, TransformInput::FunctionLocalVariablePair>::Either>::Either;
+
     class Function instanceof Input::Function {
       string getName() { result = super.getName() }
 
@@ -298,7 +282,7 @@ module Transform<InstructionSig Input> {
     }
 
     predicate variableHasOrdering(Variable v, int ordering) {
-      exists(TransformInput::EitherVariableOrTranslatedElementVariablePair e | v = getVariable(e) |
+      exists(EitherVariableOrTranslatedElementVariablePair e | v = getVariable(e) |
         TransformInput::variableHasOrdering(e, ordering) and
         not Input::variableHasOrdering(v.asOldVariable(), _)
         or
@@ -308,7 +292,7 @@ module Transform<InstructionSig Input> {
         )
       )
       or
-      not exists(TransformInput::EitherVariableOrTranslatedElementVariablePair e |
+      not exists(EitherVariableOrTranslatedElementVariablePair e |
         TransformInput::variableHasOrdering(e, _) and
         v = getVariable(e)
       ) and
@@ -321,7 +305,8 @@ module Transform<InstructionSig Input> {
 
     class TempVariableTag = Either<Input::TempVariableTag, TransformInput::TempVariableTag>::Either;
 
-    final private class FinalOperandTag = TransformInput::EitherOperandTagOrOperandTag;
+    final private class FinalOperandTag =
+      Either<Input::OperandTag, TransformInput::OperandTag>::Either;
 
     class OperandTag extends FinalOperandTag {
       final int getIndex() {
@@ -389,7 +374,7 @@ module Transform<InstructionSig Input> {
 
     private class TranslatedElement extends FinalTranslatedElement {
       final predicate hasInstruction(Opcode opcode, InstructionTag tag, Option<Variable>::Option v) {
-        exists(TransformInput::OptionEitherVariableOrTranslatedElementPair o |
+        exists(Option<EitherVariableOrTranslatedElementVariablePair>::Option o |
           super.hasInstruction(opcode, tag.asRight(), o)
         |
           o.isNone() and
@@ -400,7 +385,7 @@ module Transform<InstructionSig Input> {
       }
 
       final Instruction getReferencedInstruction(InstructionTag tag) {
-        exists(TransformInput::EitherInstructionTranslatedElementTagPair e |
+        exists(EitherInstructionTranslatedElementTagPair e |
           e = super.getReferencedInstruction(tag.asRight())
         |
           result = getNewInstruction(e.asLeft())
@@ -418,7 +403,7 @@ module Transform<InstructionSig Input> {
       final Instruction getInstruction(InstructionTag tag) { result = MkInstruction(this, tag) }
 
       final Instruction getSuccessor(InstructionTag tag, SuccessorType succType) {
-        exists(TransformInput::EitherInstructionTranslatedElementTagPair e |
+        exists(EitherInstructionTranslatedElementTagPair e |
           e = super.getSuccessor(tag.asRight(), succType)
         |
           result = getNewInstruction(e.asLeft())
@@ -434,7 +419,7 @@ module Transform<InstructionSig Input> {
       }
 
       final Instruction getInstructionSuccessor(Input::Instruction i, SuccessorType succType) {
-        exists(TransformInput::EitherInstructionTranslatedElementTagPair e |
+        exists(EitherInstructionTranslatedElementTagPair e |
           e = super.getInstructionSuccessor(i, succType)
         |
           result = getNewInstruction(e.asLeft())
@@ -450,7 +435,7 @@ module Transform<InstructionSig Input> {
       }
 
       final Variable getVariableOperand(InstructionTag tag, OperandTag operandTag) {
-        exists(TransformInput::EitherVariableOrTranslatedElementVariablePair e |
+        exists(EitherVariableOrTranslatedElementVariablePair e |
           e = super.getVariableOperand(tag.asRight(), operandTag) and
           result = getVariable(e)
         )
@@ -460,7 +445,7 @@ module Transform<InstructionSig Input> {
     private class TranslatedInstruction extends TranslatedElement instanceof TransformInput::TranslatedInstruction
     {
       final Instruction getEntry() {
-        exists(TransformInput::EitherInstructionTranslatedElementTagPair e | e = super.getEntry() |
+        exists(EitherInstructionTranslatedElementTagPair e | e = super.getEntry() |
           result = getNewInstruction(e.asLeft())
           or
           exists(TransformInput::TranslatedElementTagPair p |
@@ -598,7 +583,9 @@ module Transform<InstructionSig Input> {
         )
       }
 
-      override string getImmediateValue() { result = Opcode::stringOfBinaryConditionKind(this.getKind()) }
+      override string getImmediateValue() {
+        result = Opcode::stringOfBinaryConditionKind(this.getKind())
+      }
 
       ConditionOperand getConditionOperand() { result = this.getAnOperand() }
 
@@ -859,7 +846,7 @@ module Transform<InstructionSig Input> {
         not exists(TransformInput::getResultVariable(old)) and
         result = getNewVariable(old.getResultVariable())
         or
-        exists(TransformInput::EitherVariableOrTranslatedElementVariablePair e |
+        exists(EitherVariableOrTranslatedElementVariablePair e |
           e = TransformInput::getResultVariable(old) and
           result = getVariable(e)
         )
@@ -870,21 +857,17 @@ module Transform<InstructionSig Input> {
       override InstructionTag getInstructionTag() { result.asLeft() = old.getInstructionTag() }
     }
 
-    private Variable getVariable(TransformInput::EitherVariableOrTranslatedElementVariablePair e) {
+    private Variable getVariable(EitherVariableOrTranslatedElementVariablePair e) {
       result.asOldVariable() = e.asLeft()
       or
-      exists(TransformInput::EitherTranslatedElementVariablePairOrFunctionLocalVariablePair tevp |
-        e.asRight() = tevp
-      |
-        exists(TransformInput::TranslatedElementVariablePair p |
-          tevp.asLeft() = p and
-          result = getTempVariable(p.getTranslatedElement(), p.getVariableTag())
-        )
-        or
-        exists(TransformInput::FunctionLocalVariablePair p |
-          tevp.asRight() = p and
-          result = getLocalVariable(p.getFunction(), p.getLocalVariableTag())
-        )
+      exists(TransformInput::TranslatedElementVariablePair p |
+        e.asRight().asLeft() = p and
+        result = getTempVariable(p.getTranslatedElement(), p.getVariableTag())
+      )
+      or
+      exists(TransformInput::FunctionLocalVariablePair p |
+        e.asRight().asRight() = p and
+        result = getLocalVariable(p.getFunction(), p.getLocalVariableTag())
       )
     }
 
@@ -939,7 +922,7 @@ module Transform<InstructionSig Input> {
       NewOperand2() { this = MkAdditionalOperand(instr, operandTag) }
 
       override Variable getVariable() {
-        exists(TransformInput::EitherVariableOrTranslatedElementVariablePair e |
+        exists(EitherVariableOrTranslatedElementVariablePair e |
           TransformInput::hasAdditionalOperand(instr, operandTag, e) and
           result = getVariable(e)
         )

@@ -1,0 +1,5 @@
+# Binaries compiled by the test driver, test databases, and `dotnet build` output.
+out/
+*.testproj/
+bin/
+obj/

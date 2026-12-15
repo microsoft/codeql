@@ -1,6 +1,6 @@
 private import TranslatedElement
 private import semmle.code.binary.ast.Location
-private import semmle.code.binary.ast.instructions as Raw
+private import semmle.code.binary.ast.instructions
 private import TempVariableTag
 private import semmle.code.binary.ast.ir.internal.Tags
 private import Operand
@@ -33,11 +33,11 @@ class TempVariable extends Variable, TTempVariable {
 }
 
 class StackPointer extends LocalVariable {
-  StackPointer() { this.getTag() = X86RegisterTag(any(Raw::RspRegister sp)) }
+  StackPointer() { this.getTag() = X86RegisterTag(any(X86::RspRegister sp)) }
 }
 
 class FramePointer extends LocalVariable {
-  FramePointer() { this.getTag() = X86RegisterTag(any(Raw::RbpRegister fp)) }
+  FramePointer() { this.getTag() = X86RegisterTag(any(X86::RbpRegister fp)) }
 }
 
 class LocalVariable extends Variable, TLocalVariable {

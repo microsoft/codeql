@@ -7,3 +7,5 @@
 **/test-db-jvm-create/*
 **/test-db-jvm*
 **/tools/*
+# The scripts in tools/<language>/ are copied into the extractor packs.
+!/tools/*/

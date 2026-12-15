@@ -1,0 +1,13 @@
+| testpackage.LoadFromFieldClass.loadFromField | getfield | testpackage.WriteToField | value | I |
+| testpackage.SimpleClass.<clinit> | putstatic | testpackage.SimpleClass | staticField | I |
+| testpackage.SimpleClass.<init> | putfield | testpackage.SimpleClass | instanceField | I |
+| testpackage.SimpleClass.exceptionTest | getstatic | java.lang.System | out | Ljava/io/PrintStream; |
+| testpackage.SimpleClass.fieldTest | getfield | testpackage.SimpleClass | instanceField | I |
+| testpackage.SimpleClass.fieldTest | getstatic | testpackage.SimpleClass | staticField | I |
+| testpackage.SimpleClass.fieldTest | putfield | testpackage.SimpleClass | instanceField | I |
+| testpackage.SimpleClass.fieldTest | putstatic | testpackage.SimpleClass | staticField | I |
+| testpackage.SimpleClass.loopExample | getstatic | java.lang.System | out | Ljava/io/PrintStream; |
+| testpackage.SimpleClass.simpleMethod | getstatic | java.lang.System | out | Ljava/io/PrintStream; |
+| testpackage.SimpleClass.synchronizedMethod | getstatic | java.lang.System | out | Ljava/io/PrintStream; |
+| testpackage.SimpleClass.typeCheckTest | getstatic | java.lang.System | out | Ljava/io/PrintStream; |
+| testpackage.WriteToField.<init> | putfield | testpackage.WriteToField | value | I |

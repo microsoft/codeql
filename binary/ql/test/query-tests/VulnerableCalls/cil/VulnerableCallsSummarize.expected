@@ -1,0 +1,9 @@
+vulnerableCallModel
+| Test | Logger | Log | (System.String) | TEST-VULN-001 |
+| Test | Service | Helper | () | TEST-VULN-001 |
+| Test | Service | Run | () | TEST-VULN-001 |
+publicVulnerableCallModel
+| Test | Logger | Log | (System.String) | TEST-VULN-001 |
+| Test | Service | Run | () | TEST-VULN-001 |
+vulnerableCallLocations
+| file://:0:0:0:0 | Call i0.ldarg i1.call_target | Test | Logger | Log | System.Console.WriteLine | TEST-VULN-001 |

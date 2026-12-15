@@ -1,5 +1,5 @@
 private import semmle.code.binary.ast.Location
-private import semmle.code.binary.ast.instructions as Raw
+private import semmle.code.binary.ast.instructions
 private import TranslatedElement
 private import codeql.util.Option
 private import semmle.code.binary.ast.ir.internal.Opcode as Opcode
@@ -46,11 +46,11 @@ abstract class TranslatedType extends TranslatedElement {
 }
 
 class TranslatedCiLType extends TranslatedType, TTranslatedCilType {
-  Raw::CilType type;
+  Cil::Type type;
 
   TranslatedCiLType() { this = TTranslatedCilType(type) }
 
-  final override Raw::Element getRawElement() { result = type }
+  final override Element getRawElement() { result = type }
 
   final override string getName() { result = type.getName() }
 
@@ -64,11 +64,11 @@ class TranslatedCiLType extends TranslatedType, TTranslatedCilType {
 }
 
 class TranslatedJvmType extends TranslatedType, TTranslatedJvmType {
-  Raw::JvmType type;
+  Jvm::Type type;
 
   TranslatedJvmType() { this = TTranslatedJvmType(type) }
 
-  final override Raw::Element getRawElement() { result = type }
+  final override Element getRawElement() { result = type }
 
   final override string getName() { result = type.getName() }
 
@@ -81,4 +81,4 @@ class TranslatedJvmType extends TranslatedType, TTranslatedJvmType {
   final override Location getLocation() { result = type.getLocation() }
 }
 
-TranslatedType getTranslatedType(Raw::Element raw) { result.getRawElement() = raw }
+TranslatedType getTranslatedType(Element raw) { result.getRawElement() = raw }

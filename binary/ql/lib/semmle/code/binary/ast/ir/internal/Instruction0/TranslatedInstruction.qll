@@ -1,5 +1,5 @@
 private import semmle.code.binary.ast.Location
-private import semmle.code.binary.ast.instructions as Raw
+private import semmle.code.binary.ast.instructions
 private import TranslatedElement
 private import semmle.code.binary.ast.ir.internal.Opcode as Opcode
 private import semmle.code.binary.ast.ir.internal.Tags
@@ -18,11 +18,11 @@ abstract class TranslatedInstruction extends TranslatedElement {
 }
 
 abstract class TranslatedX86Instruction extends TranslatedInstruction {
-  Raw::X86Instruction instr;
+  X86::Instruction instr;
 
-  predicate isOperandLoaded(Raw::X86MemoryOperand op) { op = instr.getAnOperand() }
+  predicate isOperandLoaded(X86::MemoryOperand op) { op = instr.getAnOperand() }
 
-  final override Raw::Element getRawElement() { result = instr }
+  final override Element getRawElement() { result = instr }
 
   override string toString() { result = "Translation of " + instr.toString() }
 
@@ -35,16 +35,16 @@ abstract class TranslatedX86Instruction extends TranslatedInstruction {
   }
 
   final StackPointer getStackPointer() {
-    result = this.getLocalVariable(X86RegisterTag(any(Raw::RspRegister sp)))
+    result = this.getLocalVariable(X86RegisterTag(any(X86::RspRegister sp)))
   }
 
   final override Location getLocation() { result = instr.getLocation() }
 }
 
 abstract class TranslatedCilInstruction extends TranslatedInstruction {
-  Raw::CilInstruction instr;
+  Cil::Instruction instr;
 
-  final override Raw::Element getRawElement() { result = instr }
+  final override Element getRawElement() { result = instr }
 
   override string toString() { result = "Translation of " + instr.toString() }
 
@@ -71,7 +71,7 @@ abstract class TranslatedCilInstruction extends TranslatedInstruction {
  * generating a Store instruction.
  */
 abstract class WritingInstruction extends TranslatedX86Instruction {
-  abstract Raw::X86Operand getDestinationOperand();
+  abstract X86::Operand getDestinationOperand();
 
   abstract Instruction getResultInstruction();
 
@@ -80,7 +80,7 @@ abstract class WritingInstruction extends TranslatedX86Instruction {
   final override predicate producesResult() { any() }
 
   private predicate shouldGenerateStore() {
-    this.getDestinationOperand() instanceof Raw::X86MemoryOperand
+    this.getDestinationOperand() instanceof X86::MemoryOperand
   }
 
   private TranslatedX86MemoryOperand getTranslatedDestinationOperand() {
@@ -134,117 +134,117 @@ abstract class WritingInstruction extends TranslatedX86Instruction {
   }
 }
 
-predicate isSimpleBinaryInstruction(Raw::X86Instruction instr, Opcode opcode, Raw::X86Operand r) {
-  instr instanceof Raw::X86Sub and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
+predicate isSimpleBinaryInstruction(X86::Instruction instr, Opcode opcode, X86::Operand r) {
+  instr instanceof X86::Sub and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Sbb and opcode instanceof Opcode::Sub and r = instr.getOperand(0) // TODO: Not semantically correct
+  instr instanceof X86::Sbb and opcode instanceof Opcode::Sub and r = instr.getOperand(0) // TODO: Not semantically correct
   or
-  instr instanceof Raw::X86Subpd and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
+  instr instanceof X86::Subpd and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Subsd and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
+  instr instanceof X86::Subsd and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Subss and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
+  instr instanceof X86::Subss and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Psubb and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
+  instr instanceof X86::Psubb and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Psubw and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
+  instr instanceof X86::Psubw and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Psubd and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
+  instr instanceof X86::Psubd and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Psubq and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
+  instr instanceof X86::Psubq and opcode instanceof Opcode::Sub and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Add and opcode instanceof Opcode::Add and r = instr.getOperand(0)
+  instr instanceof X86::Add and opcode instanceof Opcode::Add and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Paddb and opcode instanceof Opcode::Add and r = instr.getOperand(0)
+  instr instanceof X86::Paddb and opcode instanceof Opcode::Add and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Paddw and opcode instanceof Opcode::Add and r = instr.getOperand(0)
+  instr instanceof X86::Paddw and opcode instanceof Opcode::Add and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Paddd and opcode instanceof Opcode::Add and r = instr.getOperand(0)
+  instr instanceof X86::Paddd and opcode instanceof Opcode::Add and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Paddq and opcode instanceof Opcode::Add and r = instr.getOperand(0)
+  instr instanceof X86::Paddq and opcode instanceof Opcode::Add and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Addpd and opcode instanceof Opcode::Add and r = instr.getOperand(0)
+  instr instanceof X86::Addpd and opcode instanceof Opcode::Add and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Addsd and opcode instanceof Opcode::Add and r = instr.getOperand(0)
+  instr instanceof X86::Addsd and opcode instanceof Opcode::Add and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Addss and opcode instanceof Opcode::Add and r = instr.getOperand(0)
+  instr instanceof X86::Addss and opcode instanceof Opcode::Add and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Adc and opcode instanceof Opcode::Add and r = instr.getOperand(0) // TODO: Not semantically correct
+  instr instanceof X86::Adc and opcode instanceof Opcode::Add and r = instr.getOperand(0) // TODO: Not semantically correct
   or
-  instr instanceof Raw::X86Adox and opcode instanceof Opcode::Add and r = instr.getOperand(0) // TODO: Not semantically correct
+  instr instanceof X86::Adox and opcode instanceof Opcode::Add and r = instr.getOperand(0) // TODO: Not semantically correct
   or
-  instr instanceof Raw::X86Imul and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
+  instr instanceof X86::Imul and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Imulzu and opcode instanceof Opcode::Mul and r = instr.getOperand(0) // TODO: Not semantically correct
+  instr instanceof X86::Imulzu and opcode instanceof Opcode::Mul and r = instr.getOperand(0) // TODO: Not semantically correct
   or
-  instr instanceof Raw::X86Mulpd and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
+  instr instanceof X86::Mulpd and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Mulps and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
+  instr instanceof X86::Mulps and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Mulsd and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
+  instr instanceof X86::Mulsd and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Mulss and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
+  instr instanceof X86::Mulss and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Pmullw and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
+  instr instanceof X86::Pmullw and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Pmulld and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
+  instr instanceof X86::Pmulld and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Pmulhw and opcode instanceof Opcode::Mul and r = instr.getOperand(0) // TODO: Not semantically correct
+  instr instanceof X86::Pmulhw and opcode instanceof Opcode::Mul and r = instr.getOperand(0) // TODO: Not semantically correct
   or
-  instr instanceof Raw::X86Pmulhuw and opcode instanceof Opcode::Mul and r = instr.getOperand(0) // TODO: Not semantically correct
+  instr instanceof X86::Pmulhuw and opcode instanceof Opcode::Mul and r = instr.getOperand(0) // TODO: Not semantically correct
   or
-  instr instanceof Raw::X86Pmuludq and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
+  instr instanceof X86::Pmuludq and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Pmuldq and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
+  instr instanceof X86::Pmuldq and opcode instanceof Opcode::Mul and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Divpd and opcode instanceof Opcode::Div and r = instr.getOperand(0)
+  instr instanceof X86::Divpd and opcode instanceof Opcode::Div and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Divps and opcode instanceof Opcode::Div and r = instr.getOperand(0)
+  instr instanceof X86::Divps and opcode instanceof Opcode::Div and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Divsd and opcode instanceof Opcode::Div and r = instr.getOperand(0)
+  instr instanceof X86::Divsd and opcode instanceof Opcode::Div and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Divss and opcode instanceof Opcode::Div and r = instr.getOperand(0)
+  instr instanceof X86::Divss and opcode instanceof Opcode::Div and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86And and opcode instanceof Opcode::And and r = instr.getOperand(0)
+  instr instanceof X86::And and opcode instanceof Opcode::And and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Pand and opcode instanceof Opcode::And and r = instr.getOperand(0)
+  instr instanceof X86::Pand and opcode instanceof Opcode::And and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Andpd and opcode instanceof Opcode::And and r = instr.getOperand(0)
+  instr instanceof X86::Andpd and opcode instanceof Opcode::And and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Andps and opcode instanceof Opcode::And and r = instr.getOperand(0)
+  instr instanceof X86::Andps and opcode instanceof Opcode::And and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Or and opcode instanceof Opcode::Or and r = instr.getOperand(0)
+  instr instanceof X86::Or and opcode instanceof Opcode::Or and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Por and opcode instanceof Opcode::Or and r = instr.getOperand(0)
+  instr instanceof X86::Por and opcode instanceof Opcode::Or and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Orpd and opcode instanceof Opcode::Or and r = instr.getOperand(0)
+  instr instanceof X86::Orpd and opcode instanceof Opcode::Or and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Orps and opcode instanceof Opcode::Or and r = instr.getOperand(0)
+  instr instanceof X86::Orps and opcode instanceof Opcode::Or and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Xor and opcode instanceof Opcode::Xor and r = instr.getOperand(0)
+  instr instanceof X86::Xor and opcode instanceof Opcode::Xor and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Pxor and opcode instanceof Opcode::Xor and r = instr.getOperand(0)
+  instr instanceof X86::Pxor and opcode instanceof Opcode::Xor and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Xorpd and opcode instanceof Opcode::Xor and r = instr.getOperand(0)
+  instr instanceof X86::Xorpd and opcode instanceof Opcode::Xor and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Xorps and opcode instanceof Opcode::Xor and r = instr.getOperand(0)
+  instr instanceof X86::Xorps and opcode instanceof Opcode::Xor and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Shl and opcode instanceof Opcode::Shl and r = instr.getOperand(0)
+  instr instanceof X86::Shl and opcode instanceof Opcode::Shl and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Shr and opcode instanceof Opcode::Shr and r = instr.getOperand(0)
+  instr instanceof X86::Shr and opcode instanceof Opcode::Shr and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Sar and opcode instanceof Opcode::Sar and r = instr.getOperand(0)
+  instr instanceof X86::Sar and opcode instanceof Opcode::Sar and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Rol and opcode instanceof Opcode::Rol and r = instr.getOperand(0)
+  instr instanceof X86::Rol and opcode instanceof Opcode::Rol and r = instr.getOperand(0)
   or
-  instr instanceof Raw::X86Ror and opcode instanceof Opcode::Ror and r = instr.getOperand(0)
+  instr instanceof X86::Ror and opcode instanceof Opcode::Ror and r = instr.getOperand(0)
 }
 
 class TranslatedX86SimpleBinaryInstruction extends WritingInstruction,
   TTranslatedX86SimpleBinaryInstruction
 {
   Opcode opcode;
-  Raw::X86Operand dest;
+  X86::Operand dest;
 
   TranslatedX86SimpleBinaryInstruction() {
     this = TTranslatedX86SimpleBinaryInstruction(instr) and
@@ -257,7 +257,7 @@ class TranslatedX86SimpleBinaryInstruction extends WritingInstruction,
 
   override Instruction getResultInstruction() { result = this.getInstruction(SingleTag()) }
 
-  final override Raw::X86Operand getDestinationOperand() { result = dest }
+  final override X86::Operand getDestinationOperand() { result = dest }
 
   final override predicate hasInstruction(
     Opcode opcode_, InstructionTag tag, Option<Variable>::Option v
@@ -314,7 +314,7 @@ class TranslatedX86SimpleBinaryInstruction extends WritingInstruction,
 }
 
 class TranslatedX86Call extends TranslatedX86Instruction, TTranslatedX86Call {
-  override Raw::X86Call instr;
+  override X86::Call instr;
 
   TranslatedX86Call() { this = TTranslatedX86Call(instr) }
 
@@ -371,7 +371,7 @@ class TranslatedX86Call extends TranslatedX86Instruction, TTranslatedX86Call {
 }
 
 class TranslatedX86Jmp extends TranslatedX86Instruction, TTranslatedX86Jmp {
-  override Raw::X86Jmp instr;
+  override X86::Jmp instr;
 
   TranslatedX86Jmp() { this = TTranslatedX86Jmp(instr) }
 
@@ -423,9 +423,9 @@ class TranslatedX86Jmp extends TranslatedX86Instruction, TTranslatedX86Jmp {
 }
 
 abstract class TranslatedCopy extends TranslatedX86Instruction {
-  private predicate shouldGenerateStore() { instr.getOperand(0) instanceof Raw::X86MemoryOperand }
+  private predicate shouldGenerateStore() { instr.getOperand(0) instanceof X86::MemoryOperand }
 
-  override predicate isOperandLoaded(Raw::X86MemoryOperand op) { op = instr.getOperand(1) }
+  override predicate isOperandLoaded(X86::MemoryOperand op) { op = instr.getOperand(1) }
 
   final override predicate hasInstruction(
     Opcode opcode, InstructionTag tag, Option<Variable>::Option v
@@ -507,76 +507,76 @@ abstract class TranslatedCopy extends TranslatedX86Instruction {
 }
 
 class TranslatedX86Mov extends TranslatedCopy, TTranslatedX86Mov {
-  override Raw::X86Mov instr;
+  override X86::Mov instr;
 
   TranslatedX86Mov() { this = TTranslatedX86Mov(instr) }
 }
 
 class TranslatedX86Movsd extends TranslatedCopy, TTranslatedX86Movsd {
-  override Raw::X86Movsd instr;
+  override X86::Movsd instr;
 
   TranslatedX86Movsd() { this = TTranslatedX86Movsd(instr) }
 }
 
 class TranslatedX86Movq extends TranslatedCopy, TTranslatedX86Movq {
-  override Raw::X86Movq instr;
+  override X86::Movq instr;
 
   TranslatedX86Movq() { this = TTranslatedX86Movq(instr) }
 }
 
 class TranslatedX86Movss extends TranslatedCopy, TTranslatedX86Movss {
-  override Raw::X86Movss instr;
+  override X86::Movss instr;
 
   TranslatedX86Movss() { this = TTranslatedX86Movss(instr) }
 }
 
 class TranslatedX86Movzx extends TranslatedCopy, TTranslatedX86Movzx {
   // TODO: This should also perform a zero-extension
-  override Raw::X86Movzx instr;
+  override X86::Movzx instr;
 
   TranslatedX86Movzx() { this = TTranslatedX86Movzx(instr) }
 }
 
 class TranslatedX86Movsxd extends TranslatedCopy, TTranslatedX86Movsxd {
   // TODO: What does this one do?
-  override Raw::X86Movsxd instr;
+  override X86::Movsxd instr;
 
   TranslatedX86Movsxd() { this = TTranslatedX86Movsxd(instr) }
 }
 
 class TranslatedX86Movsx extends TranslatedCopy, TTranslatedX86Movsx {
   // TODO: What does this one do?
-  override Raw::X86Movsx instr;
+  override X86::Movsx instr;
 
   TranslatedX86Movsx() { this = TTranslatedX86Movsx(instr) }
 }
 
 class TranslatedX86Movaps extends TranslatedCopy, TTranslatedX86Movaps {
-  override Raw::X86Movaps instr;
+  override X86::Movaps instr;
 
   TranslatedX86Movaps() { this = TTranslatedX86Movaps(instr) }
 }
 
 class TranslatedX86Movups extends TranslatedCopy, TTranslatedX86Movups {
-  override Raw::X86Movups instr;
+  override X86::Movups instr;
 
   TranslatedX86Movups() { this = TTranslatedX86Movups(instr) }
 }
 
 class TranslatedX86Movdqu extends TranslatedCopy, TTranslatedX86Movdqu {
-  override Raw::X86Movdqu instr;
+  override X86::Movdqu instr;
 
   TranslatedX86Movdqu() { this = TTranslatedX86Movdqu(instr) }
 }
 
 class TranslatedX86Movdqa extends TranslatedCopy, TTranslatedX86Movdqa {
-  override Raw::X86Movdqa instr;
+  override X86::Movdqa instr;
 
   TranslatedX86Movdqa() { this = TTranslatedX86Movdqa(instr) }
 }
 
 class TranslatedX86Push extends TranslatedX86Instruction, TTranslatedX86Push {
-  override Raw::X86Push instr;
+  override X86::Push instr;
 
   TranslatedX86Push() { this = TTranslatedX86Push(instr) }
 
@@ -665,7 +665,7 @@ class TranslatedX86Push extends TranslatedX86Instruction, TTranslatedX86Push {
 }
 
 class TranslatedX86Test extends TranslatedX86Instruction, TTranslatedX86Test {
-  override Raw::X86Test instr;
+  override X86::Test instr;
 
   TranslatedX86Test() { this = TTranslatedX86Test(instr) }
 
@@ -771,7 +771,7 @@ class TranslatedX86Test extends TranslatedX86Instruction, TTranslatedX86Test {
 }
 
 class TranslatedX86ConditionalJump extends TranslatedX86Instruction, TTranslatedX86ConditionalJump {
-  override Raw::X86ConditionalJumpInstruction instr;
+  override X86::ConditionalJumpInstruction instr;
 
   TranslatedX86ConditionalJump() { this = TTranslatedX86ConditionalJump(instr) }
 
@@ -786,29 +786,29 @@ class TranslatedX86ConditionalJump extends TranslatedX86Instruction, TTranslated
   override predicate hasJumpCondition(InstructionTag tag, Opcode::BinaryConditionKind kind) {
     tag = SingleTag() and
     (
-      instr instanceof Raw::X86Jb and kind = Opcode::LT()
+      instr instanceof X86::Jb and kind = Opcode::LT()
       or
-      instr instanceof Raw::X86Jbe and kind = Opcode::LE()
+      instr instanceof X86::Jbe and kind = Opcode::LE()
       or
-      instr instanceof Raw::X86Jz and kind = Opcode::EQ()
+      instr instanceof X86::Jz and kind = Opcode::EQ()
       or
-      instr instanceof Raw::X86Jnz and kind = Opcode::NE()
+      instr instanceof X86::Jnz and kind = Opcode::NE()
       or
-      instr instanceof Raw::X86Jnb and kind = Opcode::GE()
+      instr instanceof X86::Jnb and kind = Opcode::GE()
       or
-      instr instanceof Raw::X86Jnbe and kind = Opcode::GT()
+      instr instanceof X86::Jnbe and kind = Opcode::GT()
       or
-      instr instanceof Raw::X86Jnl and kind = Opcode::GE()
+      instr instanceof X86::Jnl and kind = Opcode::GE()
       or
-      instr instanceof Raw::X86Jnle and kind = Opcode::GT()
+      instr instanceof X86::Jnle and kind = Opcode::GT()
       or
-      instr instanceof Raw::X86Jl and kind = Opcode::LT()
+      instr instanceof X86::Jl and kind = Opcode::LT()
       or
-      instr instanceof Raw::X86Jle and kind = Opcode::LE()
+      instr instanceof X86::Jle and kind = Opcode::LE()
       or
-      instr instanceof Raw::X86Js and kind = Opcode::LT() // TODO: Not semantically correct
+      instr instanceof X86::Js and kind = Opcode::LT() // TODO: Not semantically correct
       or
-      instr instanceof Raw::X86Jns and kind = Opcode::GE() // TODO: Not semantically correct
+      instr instanceof X86::Jns and kind = Opcode::GE() // TODO: Not semantically correct
     )
   }
 
@@ -864,7 +864,7 @@ class TranslatedX86ConditionalJump extends TranslatedX86Instruction, TTranslated
 }
 
 class TranslatedX86Cmp extends TranslatedX86Instruction, TTranslatedX86Cmp {
-  override Raw::X86Cmp instr;
+  override X86::Cmp instr;
 
   TranslatedX86Cmp() { this = TTranslatedX86Cmp(instr) }
 
@@ -932,7 +932,7 @@ class TranslatedX86Cmp extends TranslatedX86Instruction, TTranslatedX86Cmp {
 }
 
 class TranslatedX86Lea extends TranslatedX86Instruction, TTranslatedX86Lea {
-  override Raw::X86Lea instr;
+  override X86::Lea instr;
 
   TranslatedX86Lea() { this = TTranslatedX86Lea(instr) }
 
@@ -946,7 +946,7 @@ class TranslatedX86Lea extends TranslatedX86Instruction, TTranslatedX86Lea {
 
   override predicate producesResult() { any() }
 
-  override predicate isOperandLoaded(Raw::X86MemoryOperand op) { none() }
+  override predicate isOperandLoaded(X86::MemoryOperand op) { none() }
 
   override Variable getVariableOperand(InstructionTag tag, OperandTag operandTag) {
     tag = SingleTag() and
@@ -999,7 +999,7 @@ class TranslatedX86Lea extends TranslatedX86Instruction, TTranslatedX86Lea {
 }
 
 class TranslatedX86Pop extends TranslatedX86Instruction, TTranslatedX86Pop {
-  override Raw::X86Pop instr;
+  override X86::Pop instr;
 
   TranslatedX86Pop() { this = TTranslatedX86Pop(instr) }
 
@@ -1080,7 +1080,7 @@ class TranslatedX86Pop extends TranslatedX86Instruction, TTranslatedX86Pop {
 }
 
 class TranslatedX86Ret extends TranslatedX86Instruction, TTranslatedX86Ret {
-  override Raw::X86Ret instr;
+  override X86::Ret instr;
 
   TranslatedX86Ret() { this = TTranslatedX86Ret(instr) }
 
@@ -1177,11 +1177,11 @@ abstract class TranslatedX86DecOrInc extends WritingInstruction {
     result.asLeft() = DecOrIncOpTag()
   }
 
-  final override Raw::X86Operand getDestinationOperand() { result = instr.getOperand(0) }
+  final override X86::Operand getDestinationOperand() { result = instr.getOperand(0) }
 }
 
 class TranslatedX86Dec extends TranslatedX86DecOrInc, TTranslatedX86Dec {
-  override Raw::X86Dec instr;
+  override X86::Dec instr;
 
   TranslatedX86Dec() { this = TTranslatedX86Dec(instr) }
 
@@ -1189,7 +1189,7 @@ class TranslatedX86Dec extends TranslatedX86DecOrInc, TTranslatedX86Dec {
 }
 
 class TranslatedX86Inc extends TranslatedX86DecOrInc, TTranslatedX86Inc {
-  override Raw::X86Inc instr;
+  override X86::Inc instr;
 
   TranslatedX86Inc() { this = TTranslatedX86Inc(instr) }
 
@@ -1197,7 +1197,7 @@ class TranslatedX86Inc extends TranslatedX86DecOrInc, TTranslatedX86Inc {
 }
 
 class TranslatedX86Nop extends TranslatedX86Instruction, TTranslatedX86Nop {
-  override Raw::X86Nop instr;
+  override X86::Nop instr;
 
   TranslatedX86Nop() { this = TTranslatedX86Nop(instr) }
 
@@ -1357,7 +1357,7 @@ abstract class TranslatedX86BtBase extends TranslatedX86Instruction {
 }
 
 class TranslatedX86Bt extends TranslatedX86BtBase, TTranslatedX86Bt {
-  override Raw::X86Bt instr;
+  override X86::Bt instr;
 
   TranslatedX86Bt() { this = TTranslatedX86Bt(instr) }
 
@@ -1373,7 +1373,7 @@ class TranslatedX86Bt extends TranslatedX86BtBase, TTranslatedX86Bt {
 }
 
 class TranslatedX86Btr extends TranslatedX86BtBase, TTranslatedX86Btr {
-  override Raw::X86Btr instr;
+  override X86::Btr instr;
 
   TranslatedX86Btr() { this = TTranslatedX86Btr(instr) }
 
@@ -1470,7 +1470,7 @@ class TranslatedX86Btr extends TranslatedX86BtBase, TTranslatedX86Btr {
 }
 
 class TranslatedX86Neg extends WritingInstruction, TTranslatedX86Neg {
-  override Raw::X86Neg instr;
+  override X86::Neg instr;
 
   TranslatedX86Neg() { this = TTranslatedX86Neg(instr) }
 
@@ -1533,11 +1533,11 @@ class TranslatedX86Neg extends WritingInstruction, TTranslatedX86Neg {
     result.asLeft() = NegSubTag()
   }
 
-  final override Raw::X86Operand getDestinationOperand() { result = instr.getOperand(0) }
+  final override X86::Operand getDestinationOperand() { result = instr.getOperand(0) }
 }
 
 class TranslatedCilNop extends TranslatedCilInstruction, TTranslatedCilNop {
-  override Raw::CilNop instr;
+  override Cil::Nop instr;
 
   TranslatedCilNop() { this = TTranslatedCilNop(instr) }
 
@@ -1571,7 +1571,7 @@ class TranslatedCilNop extends TranslatedCilInstruction, TTranslatedCilNop {
 }
 
 class TranslatedCilLdc extends TranslatedCilInstruction, TTranslatedCilLdc {
-  override Raw::CilLoadConstant instr;
+  override Cil::LoadConstant instr;
 
   TranslatedCilLdc() { this = TTranslatedCilLdc(instr) }
 
@@ -1616,7 +1616,7 @@ class TranslatedCilLdc extends TranslatedCilInstruction, TTranslatedCilLdc {
 }
 
 class TranslatedCilStloc extends TranslatedCilInstruction, TTranslatedCilStloc {
-  override Raw::CilStoreLocal instr;
+  override Cil::StoreLocal instr;
 
   TranslatedCilStloc() { this = TTranslatedCilStloc(instr) }
 
@@ -1655,7 +1655,7 @@ class TranslatedCilStloc extends TranslatedCilInstruction, TTranslatedCilStloc {
   }
 
   final override Variable getStackElement(int i) {
-    exists(Raw::CilInstruction pred | pred = instr.getABackwardPredecessor() |
+    exists(Cil::Instruction pred | pred = instr.getABackwardPredecessor() |
       i = 0 and
       result = getTranslatedCilInstruction(pred).getStackElement(1)
       or
@@ -1666,7 +1666,7 @@ class TranslatedCilStloc extends TranslatedCilInstruction, TTranslatedCilStloc {
 }
 
 class TranslatedCilLdloc extends TranslatedCilInstruction, TTranslatedCilLdloc {
-  override Raw::CilLoadLocal instr;
+  override Cil::LoadLocal instr;
 
   TranslatedCilLdloc() { this = TTranslatedCilLdloc(instr) }
 
@@ -1712,7 +1712,7 @@ class TranslatedCilLdloc extends TranslatedCilInstruction, TTranslatedCilLdloc {
 class TranslatedCilUnconditionalBranch extends TranslatedCilInstruction,
   TTranslatedCilUnconditionalBranch
 {
-  override Raw::CilUnconditionalBranchInstruction instr;
+  override Cil::UnconditionalBranchInstruction instr;
 
   TranslatedCilUnconditionalBranch() { this = TTranslatedCilUnconditionalBranch(instr) }
 
@@ -1752,7 +1752,7 @@ class TranslatedCilUnconditionalBranch extends TranslatedCilInstruction,
 abstract class TranslatedCilArithmeticInstruction extends TranslatedCilInstruction,
   TTranslatedCilArithmeticInstruction
 {
-  override Raw::CilArithmeticInstruction instr;
+  override Cil::ArithmeticInstruction instr;
 
   abstract Opcode getOpcode();
 
@@ -1772,7 +1772,7 @@ abstract class TranslatedCilArithmeticInstruction extends TranslatedCilInstructi
 
   final override Variable getVariableOperand(InstructionTag tag, OperandTag operandTag) {
     tag = SingleTag() and
-    exists(Raw::CilInstruction pred | pred = instr.getABackwardPredecessor() |
+    exists(Cil::Instruction pred | pred = instr.getABackwardPredecessor() |
       operandTag instanceof LeftTag and
       result = getTranslatedCilInstruction(pred).getStackElement(1)
       or
@@ -1805,25 +1805,25 @@ abstract class TranslatedCilArithmeticInstruction extends TranslatedCilInstructi
 }
 
 class TranslatedAddInstruction extends TranslatedCilArithmeticInstruction {
-  override Raw::CilAddInstruction instr;
+  override Cil::AddInstruction instr;
 
   override Opcode getOpcode() { result instanceof Opcode::Add }
 }
 
 class TranslatedSubInstruction extends TranslatedCilArithmeticInstruction {
-  override Raw::CilSubInstruction instr;
+  override Cil::SubInstruction instr;
 
   override Opcode getOpcode() { result instanceof Opcode::Sub }
 }
 
 class TranslatedCilMulInstruction extends TranslatedCilArithmeticInstruction {
-  override Raw::CilMulInstruction instr;
+  override Cil::MulInstruction instr;
 
   override Opcode getOpcode() { result instanceof Opcode::Mul }
 }
 
 class TranslatedCilDivInstruction extends TranslatedCilArithmeticInstruction {
-  override Raw::CilDivInstruction instr;
+  override Cil::DivInstruction instr;
 
   override Opcode getOpcode() { result instanceof Opcode::Div }
 }
@@ -1842,7 +1842,7 @@ class TranslatedCilDivInstruction extends TranslatedCilArithmeticInstruction {
 abstract class TranslatedRelationalInstruction extends TranslatedCilInstruction,
   TTranslatedCilRelationalInstruction
 {
-  override Raw::CilRelationalInstruction instr;
+  override Cil::RelationalInstruction instr;
 
   abstract Opcode::BinaryConditionKind getConditionKind();
 
@@ -1879,7 +1879,7 @@ abstract class TranslatedRelationalInstruction extends TranslatedCilInstruction,
 
   final override Variable getVariableOperand(InstructionTag tag, OperandTag operandTag) {
     tag = CilRelSubTag() and
-    exists(Raw::CilInstruction pred | pred = instr.getABackwardPredecessor() |
+    exists(Cil::Instruction pred | pred = instr.getABackwardPredecessor() |
       operandTag instanceof LeftTag and
       result = getTranslatedCilInstruction(pred).getStackElement(1)
       or
@@ -1938,19 +1938,19 @@ abstract class TranslatedRelationalInstruction extends TranslatedCilInstruction,
 }
 
 class TranslatedCilClt extends TranslatedRelationalInstruction {
-  override Raw::CilClt instr;
+  override Cil::Clt instr;
 
   override Opcode::BinaryConditionKind getConditionKind() { result = Opcode::LT() }
 }
 
 class TranslatedCilCgt extends TranslatedRelationalInstruction {
-  override Raw::CilCgt instr;
+  override Cil::Cgt instr;
 
   override Opcode::BinaryConditionKind getConditionKind() { result = Opcode::GT() }
 }
 
 class TranslatedCilCeq extends TranslatedRelationalInstruction {
-  override Raw::CilCeq instr;
+  override Cil::Ceq instr;
 
   override Opcode::BinaryConditionKind getConditionKind() { result = Opcode::EQ() }
 }
@@ -1971,7 +1971,7 @@ class TranslatedCilCeq extends TranslatedRelationalInstruction {
 abstract class TranslatedCilBooleanBranchInstruction extends TranslatedCilInstruction,
   TTranslatedCilBooleanBranchInstruction
 {
-  override Raw::CilBooleanBranchInstruction instr;
+  override Cil::BooleanBranchInstruction instr;
 
   TranslatedCilBooleanBranchInstruction() { this = TTranslatedCilBooleanBranchInstruction(instr) }
 
@@ -2062,20 +2062,20 @@ abstract class TranslatedCilBooleanBranchInstruction extends TranslatedCilInstru
 }
 
 class TranslatedCilBooleanBranchTrue extends TranslatedCilBooleanBranchInstruction {
-  override Raw::CilBooleanBranchTrue instr;
+  override Cil::BooleanBranchTrue instr;
 
   final override int getConstantValue() { result = 1 }
 }
 
 class TranslatedCilBooleanBranchFalse extends TranslatedCilBooleanBranchInstruction {
-  override Raw::CilBooleanBranchFalse instr;
+  override Cil::BooleanBranchFalse instr;
 
   final override int getConstantValue() { result = 0 }
 }
 
 class TranslatedCilRet extends TranslatedCilInstruction, TTranslatedCilRet {
-  Raw::CilMethod m;
-  override Raw::CilIl_ret instr;
+  Cil::Method m;
+  override Cil::Il_ret instr;
 
   TranslatedCilRet() {
     this = TTranslatedCilRet(instr) and
@@ -2108,7 +2108,7 @@ class TranslatedCilRet extends TranslatedCilInstruction, TTranslatedCilRet {
   override Variable getResultVariable() { none() }
 
   final override Variable getStackElement(int i) {
-    exists(Raw::CilInstruction pred | pred = instr.getABackwardPredecessor() |
+    exists(Cil::Instruction pred | pred = instr.getABackwardPredecessor() |
       i = 0 and
       result = getTranslatedCilInstruction(pred).getStackElement(1)
       or
@@ -2119,7 +2119,7 @@ class TranslatedCilRet extends TranslatedCilInstruction, TTranslatedCilRet {
 }
 
 class TranslatedCilCall extends TranslatedCilInstruction, TTranslatedCilCall {
-  override Raw::CilCall instr;
+  override Cil::Call instr;
 
   TranslatedCilCall() { this = TTranslatedCilCall(instr) }
 
@@ -2224,7 +2224,7 @@ class TranslatedCilCall extends TranslatedCilInstruction, TTranslatedCilCall {
 }
 
 class TranslatedCilLoadString extends TranslatedCilInstruction, TTranslatedCilLoadString {
-  override Raw::CilLdstr instr;
+  override Cil::Ldstr instr;
 
   TranslatedCilLoadString() { this = TTranslatedCilLoadString(instr) }
 
@@ -2269,7 +2269,7 @@ class TranslatedCilLoadString extends TranslatedCilInstruction, TTranslatedCilLo
 }
 
 class TranslatedCilLoadArg extends TranslatedCilInstruction, TTranslatedCilLoadArg {
-  override Raw::CilLoadArgument instr;
+  override Cil::LoadArgument instr;
 
   TranslatedCilLoadArg() { this = TTranslatedCilLoadArg(instr) }
 
@@ -2317,7 +2317,7 @@ class TranslatedCilLoadArg extends TranslatedCilInstruction, TTranslatedCilLoadA
  * These instructions pop an address from the stack and push the value at that address.
  */
 class TranslatedCilLoadIndirect extends TranslatedCilInstruction, TTranslatedCilLoadIndirect {
-  override Raw::CilLoadIndirectInstruction instr;
+  override Cil::LoadIndirectInstruction instr;
 
   TranslatedCilLoadIndirect() { this = TTranslatedCilLoadIndirect(instr) }
 
@@ -2365,7 +2365,7 @@ class TranslatedCilLoadIndirect extends TranslatedCilInstruction, TTranslatedCil
  * These instructions pop a value and an address from the stack, then store the value at that address.
  */
 class TranslatedCilStoreIndirect extends TranslatedCilInstruction, TTranslatedCilStoreIndirect {
-  override Raw::CilStoreIndirectInstruction instr;
+  override Cil::StoreIndirectInstruction instr;
 
   TranslatedCilStoreIndirect() { this = TTranslatedCilStoreIndirect(instr) }
 
@@ -2381,7 +2381,7 @@ class TranslatedCilStoreIndirect extends TranslatedCilInstruction, TTranslatedCi
 
   override Variable getVariableOperand(InstructionTag tag, OperandTag operandTag) {
     tag = CilStindStoreTag() and
-    exists(Raw::CilInstruction pred | pred = instr.getABackwardPredecessor() |
+    exists(Cil::Instruction pred | pred = instr.getABackwardPredecessor() |
       operandTag instanceof StoreAddressTag and
       result = getTranslatedCilInstruction(pred).getStackElement(1)
       or
@@ -2411,7 +2411,7 @@ class TranslatedCilStoreIndirect extends TranslatedCilInstruction, TTranslatedCi
 // 1. x = init
 // 2. call co constructor(x, args...)
 class TranslatedNewObject extends TranslatedCilInstruction, TTranslatedNewObject {
-  override Raw::CilNewobj instr;
+  override Cil::Newobj instr;
 
   TranslatedNewObject() { this = TTranslatedNewObject(instr) }
 
@@ -2519,7 +2519,7 @@ class TranslatedNewObject extends TranslatedCilInstruction, TTranslatedNewObject
 }
 
 class TranslatedDup extends TranslatedCilInstruction, TTranslatedDup {
-  override Raw::CilDup instr;
+  override Cil::Dup instr;
 
   TranslatedDup() { this = TTranslatedDup(instr) }
 
@@ -2568,7 +2568,7 @@ class TranslatedDup extends TranslatedCilInstruction, TTranslatedDup {
  * store x value
  */
 class TranslatedCilStoreField extends TranslatedCilInstruction, TTranslatedCilStoreField {
-  override Raw::CilStfld instr;
+  override Cil::Stfld instr;
 
   TranslatedCilStoreField() { this = TTranslatedCilStoreField(instr) }
 
@@ -2630,7 +2630,7 @@ class TranslatedCilStoreField extends TranslatedCilInstruction, TTranslatedCilSt
 }
 
 class TranslatedCilLoadField extends TranslatedCilInstruction, TTranslatedCilLoadField {
-  override Raw::CilLdfld instr;
+  override Cil::Ldfld instr;
 
   TranslatedCilLoadField() { this = TTranslatedCilLoadField(instr) }
 
@@ -2699,9 +2699,9 @@ class TranslatedCilLoadField extends TranslatedCilInstruction, TTranslatedCilLoa
  * Base class for all translated JVM instructions.
  */
 abstract class TranslatedJvmInstruction extends TranslatedInstruction {
-  Raw::JvmInstruction instr;
+  Jvm::Instruction instr;
 
-  final override Raw::Element getRawElement() { result = instr }
+  final override Element getRawElement() { result = instr }
 
   override string toString() { result = "Translation of " + instr.toString() }
 
@@ -2728,7 +2728,7 @@ abstract class TranslatedJvmInstruction extends TranslatedInstruction {
  * Translation of JVM invoke instructions (invokevirtual, invokestatic, invokespecial, invokeinterface).
  */
 class TranslatedJvmInvoke extends TranslatedJvmInstruction, TTranslatedJvmInvoke {
-  override Raw::JvmInvoke instr;
+  override Jvm::Invoke instr;
 
   TranslatedJvmInvoke() { this = TTranslatedJvmInvoke(instr) }
 
@@ -2817,7 +2817,7 @@ class TranslatedJvmInvoke extends TranslatedJvmInstruction, TTranslatedJvmInvoke
  * Translation of JVM return instructions.
  */
 class TranslatedJvmReturn extends TranslatedJvmInstruction, TTranslatedJvmReturn {
-  override Raw::JvmReturn instr;
+  override Jvm::Return instr;
 
   TranslatedJvmReturn() { this = TTranslatedJvmReturn(instr) }
 
@@ -2857,7 +2857,7 @@ class TranslatedJvmReturn extends TranslatedJvmInstruction, TTranslatedJvmReturn
  * Translation of JVM load local variable instructions.
  */
 class TranslatedJvmLoadLocal extends TranslatedJvmInstruction, TTranslatedJvmLoadLocal {
-  override Raw::JvmLoadLocal instr;
+  override Jvm::LoadLocal instr;
 
   TranslatedJvmLoadLocal() { this = TTranslatedJvmLoadLocal(instr) }
 
@@ -2910,7 +2910,7 @@ class TranslatedJvmLoadLocal extends TranslatedJvmInstruction, TTranslatedJvmLoa
  * Translation of JVM store local variable instructions.
  */
 class TranslatedJvmStoreLocal extends TranslatedJvmInstruction, TTranslatedJvmStoreLocal {
-  override Raw::JvmStoreLocal instr;
+  override Jvm::StoreLocal instr;
 
   TranslatedJvmStoreLocal() { this = TTranslatedJvmStoreLocal(instr) }
 
@@ -2955,7 +2955,7 @@ class TranslatedJvmStoreLocal extends TranslatedJvmInstruction, TTranslatedJvmSt
  * Translation of JVM nop instruction.
  */
 class TranslatedJvmNop extends TranslatedJvmInstruction, TTranslatedJvmNop {
-  override Raw::JvmNop instr;
+  override Jvm::Nop instr;
 
   TranslatedJvmNop() { this = TTranslatedJvmNop(instr) }
 
@@ -2992,7 +2992,7 @@ class TranslatedJvmNop extends TranslatedJvmInstruction, TTranslatedJvmNop {
  * Translation of JVM conditional branch instructions (ifeq, ifne, if_icmpeq, etc.).
  */
 class TranslatedJvmBranch extends TranslatedJvmInstruction, TTranslatedJvmBranch {
-  override Raw::JvmConditionalBranch instr;
+  override Jvm::ConditionalBranch instr;
 
   TranslatedJvmBranch() { this = TTranslatedJvmBranch(instr) }
 
@@ -3010,14 +3010,14 @@ class TranslatedJvmBranch extends TranslatedJvmInstruction, TTranslatedJvmBranch
     // For unary branches (ifeq, ifne, etc.), the condition value is on the stack
     tag = JvmBranchCJumpTag() and
     operandTag instanceof CondTag and
-    instr instanceof Raw::JvmUnaryConditionalBranch and
+    instr instanceof Jvm::UnaryConditionalBranch and
     result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(0)
     or
     // For binary branches (if_icmpeq, etc.), we'd need to compute comparison
     // For now, use the top stack element as condition
     tag = JvmBranchCJumpTag() and
     operandTag instanceof CondTag and
-    instr instanceof Raw::JvmBinaryConditionalBranch and
+    instr instanceof Jvm::BinaryConditionalBranch and
     result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(0)
   }
 
@@ -3042,11 +3042,11 @@ class TranslatedJvmBranch extends TranslatedJvmInstruction, TTranslatedJvmBranch
 
   final override Variable getStackElement(int i) {
     // After a unary branch, one element is consumed
-    instr instanceof Raw::JvmUnaryConditionalBranch and
+    instr instanceof Jvm::UnaryConditionalBranch and
     result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(i + 1)
     or
     // After a binary branch, two elements are consumed
-    instr instanceof Raw::JvmBinaryConditionalBranch and
+    instr instanceof Jvm::BinaryConditionalBranch and
     result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(i + 2)
   }
 }
@@ -3055,7 +3055,7 @@ class TranslatedJvmBranch extends TranslatedJvmInstruction, TTranslatedJvmBranch
  * Translation of JVM unconditional branch instructions (goto, goto_w).
  */
 class TranslatedJvmGoto extends TranslatedJvmInstruction, TTranslatedJvmGoto {
-  override Raw::JvmUnconditionalBranch instr;
+  override Jvm::UnconditionalBranch instr;
 
   TranslatedJvmGoto() { this = TTranslatedJvmGoto(instr) }
 
@@ -3100,16 +3100,16 @@ class TranslatedJvmArithmetic extends TranslatedJvmInstruction, TTranslatedJvmAr
     tag = JvmArithOpTag() and
     v.asSome() = this.getTempVariable(JvmArithResultVarTag()) and
     (
-      instr instanceof Raw::JvmAddInstruction and opcode instanceof Opcode::Add
+      instr instanceof Jvm::AddInstruction and opcode instanceof Opcode::Add
       or
-      instr instanceof Raw::JvmSubInstruction and opcode instanceof Opcode::Sub
+      instr instanceof Jvm::SubInstruction and opcode instanceof Opcode::Sub
       or
-      instr instanceof Raw::JvmMulInstruction and opcode instanceof Opcode::Mul
+      instr instanceof Jvm::MulInstruction and opcode instanceof Opcode::Mul
       or
-      instr instanceof Raw::JvmDivInstruction and opcode instanceof Opcode::Div
+      instr instanceof Jvm::DivInstruction and opcode instanceof Opcode::Div
       or
       // Remainder uses Div opcode as there's no dedicated Rem opcode
-      instr instanceof Raw::JvmRemInstruction and opcode instanceof Opcode::Div
+      instr instanceof Jvm::RemInstruction and opcode instanceof Opcode::Div
     )
   }
 
@@ -3154,7 +3154,7 @@ class TranslatedJvmArithmetic extends TranslatedJvmInstruction, TTranslatedJvmAr
  * Translation of JVM field access instructions (getfield, putfield, getstatic, putstatic).
  */
 class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmFieldAccess {
-  override Raw::JvmFieldAccess instr;
+  override Jvm::FieldAccess instr;
 
   TranslatedJvmFieldAccess() { this = TTranslatedJvmFieldAccess(instr) }
 
@@ -3162,7 +3162,7 @@ class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmF
     Opcode opcode, InstructionTag tag, Option<Variable>::Option v
   ) {
     // For field loads (getfield, getstatic)
-    instr instanceof Raw::JvmFieldLoad and
+    instr instanceof Jvm::FieldLoad and
     (
       tag = JvmFieldAddressTag() and
       opcode instanceof Opcode::FieldAddress and
@@ -3174,7 +3174,7 @@ class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmF
     )
     or
     // For field stores (putfield, putstatic)
-    instr instanceof Raw::JvmFieldStore and
+    instr instanceof Jvm::FieldStore and
     (
       tag = JvmFieldAddressTag() and
       opcode instanceof Opcode::FieldAddress and
@@ -3189,7 +3189,7 @@ class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmF
   override predicate hasTempVariable(TempVariableTag tag) {
     tag = JvmFieldAddressVarTag()
     or
-    instr instanceof Raw::JvmFieldLoad and tag = JvmFieldLoadResultVarTag()
+    instr instanceof Jvm::FieldLoad and tag = JvmFieldLoadResultVarTag()
   }
 
   override predicate producesResult() { any() }
@@ -3220,10 +3220,10 @@ class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmF
     operandTag instanceof UnaryTag and
     not instr.isStatic() and
     (
-      instr instanceof Raw::JvmFieldLoad and
+      instr instanceof Jvm::FieldLoad and
       result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(0)
       or
-      instr instanceof Raw::JvmFieldStore and
+      instr instanceof Jvm::FieldStore and
       result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(1)
     )
   }
@@ -3235,10 +3235,10 @@ class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmF
     (
       tag = JvmFieldAddressTag() and
       (
-        instr instanceof Raw::JvmFieldLoad and
+        instr instanceof Jvm::FieldLoad and
         result = this.getInstruction(JvmFieldLoadTag())
         or
-        instr instanceof Raw::JvmFieldStore and
+        instr instanceof Jvm::FieldStore and
         result = this.getInstruction(JvmFieldStoreTag())
       )
       or
@@ -3250,13 +3250,13 @@ class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmF
   override Instruction getEntry() { result = this.getInstruction(JvmFieldAddressTag()) }
 
   override Variable getResultVariable() {
-    instr instanceof Raw::JvmFieldLoad and
+    instr instanceof Jvm::FieldLoad and
     result = this.getTempVariable(JvmFieldLoadResultVarTag())
   }
 
   final override Variable getStackElement(int i) {
     // For getfield: consumes object ref, pushes field value
-    instr instanceof Raw::JvmGetfield and
+    instr instanceof Jvm::Getfield and
     (
       i = 0 and result = this.getInstruction(JvmFieldLoadTag()).getResultVariable()
       or
@@ -3265,7 +3265,7 @@ class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmF
     )
     or
     // For getstatic: pushes field value (no object ref consumed)
-    instr instanceof Raw::JvmGetstatic and
+    instr instanceof Jvm::Getstatic and
     (
       i = 0 and result = this.getInstruction(JvmFieldLoadTag()).getResultVariable()
       or
@@ -3274,11 +3274,11 @@ class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmF
     )
     or
     // For putfield: consumes object ref and value
-    instr instanceof Raw::JvmPutfield and
+    instr instanceof Jvm::Putfield and
     result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(i + 2)
     or
     // For putstatic: consumes value only
-    instr instanceof Raw::JvmPutstatic and
+    instr instanceof Jvm::Putstatic and
     result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(i + 1)
   }
 }
@@ -3287,7 +3287,7 @@ class TranslatedJvmFieldAccess extends TranslatedJvmInstruction, TTranslatedJvmF
  * Translation of JVM new instruction (object allocation).
  */
 class TranslatedJvmNew extends TranslatedJvmInstruction, TTranslatedJvmNew {
-  override Raw::JvmNew instr;
+  override Jvm::New instr;
 
   TranslatedJvmNew() { this = TTranslatedJvmNew(instr) }
 
@@ -3331,7 +3331,7 @@ class TranslatedJvmNew extends TranslatedJvmInstruction, TTranslatedJvmNew {
  * Translation of JVM dup instruction (stack duplication).
  */
 class TranslatedJvmDup extends TranslatedJvmInstruction, TTranslatedJvmDup {
-  override Raw::JvmDupInstruction instr;
+  override Jvm::DupInstruction instr;
 
   TranslatedJvmDup() { this = TTranslatedJvmDup(instr) }
 
@@ -3383,7 +3383,7 @@ class TranslatedJvmDup extends TranslatedJvmInstruction, TTranslatedJvmDup {
  * Translation of JVM pop instruction (stack pop).
  */
 class TranslatedJvmPop extends TranslatedJvmInstruction, TTranslatedJvmPop {
-  override Raw::JvmPopInstruction instr;
+  override Jvm::PopInstruction instr;
 
   TranslatedJvmPop() { this = TTranslatedJvmPop(instr) }
 
@@ -3413,10 +3413,10 @@ class TranslatedJvmPop extends TranslatedJvmInstruction, TTranslatedJvmPop {
 
   final override Variable getStackElement(int i) {
     // pop removes the top element (pop removes 1, pop2 removes 2)
-    instr instanceof Raw::JvmPop and
+    instr instanceof Jvm::Pop and
     result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(i + 1)
     or
-    instr instanceof Raw::JvmPop2 and
+    instr instanceof Jvm::Pop2 and
     result = getTranslatedJvmInstruction(instr.getABackwardPredecessor()).getStackElement(i + 2)
   }
 }
@@ -3425,7 +3425,7 @@ class TranslatedJvmPop extends TranslatedJvmInstruction, TTranslatedJvmPop {
  * Translation of JVM load constant instructions (ldc, bipush, iconst_*, etc.).
  */
 class TranslatedJvmLoadConstant extends TranslatedJvmInstruction, TTranslatedJvmLoadConstant {
-  override Raw::JvmLoadConstant instr;
+  override Jvm::LoadConstant instr;
 
   TranslatedJvmLoadConstant() { this = TTranslatedJvmLoadConstant(instr) }
 

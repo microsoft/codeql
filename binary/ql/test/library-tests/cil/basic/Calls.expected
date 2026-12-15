@@ -1,0 +1,11 @@
+| TestNamespace.B..ctor | 1 | System.Object..ctor | 0 |
+| TestNamespace.SimpleClass..ctor | 1 | System.Object..ctor | 0 |
+| TestNamespace.SimpleClass.CallsOtherMethod | 1 | TestNamespace.SimpleClass.SimpleMethod | 0 |
+| TestNamespace.SimpleClass.ExceptionTest | 11 | System.Exception.get_Message | 0 |
+| TestNamespace.SimpleClass.ExceptionTest | 16 | System.Console.WriteLine | 1 |
+| TestNamespace.SimpleClass.ExceptionTest | 28 | System.Console.WriteLine | 1 |
+| TestNamespace.SimpleClass.LoopExample | 5 | System.Console.WriteLine | 1 |
+| TestNamespace.SimpleClass.SimpleMethod | 9 | System.Console.WriteLine | 1 |
+| TestNamespace.SimpleClass.SimpleMethod | 20 | System.Console.WriteLine | 1 |
+| TestNamespace.SimpleClass.TypeCheckTest | 11 | System.Console.WriteLine | 1 |
+| TestNamespace.WriteToField..ctor | 1 | System.Object..ctor | 0 |
