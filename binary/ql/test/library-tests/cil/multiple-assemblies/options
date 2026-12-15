@@ -1,0 +1,3 @@
+# Two projects in one directory need separate intermediate directories.
+binary-test-compile: dotnet build First.csproj -c Release -o out --nologo -p:BaseIntermediateOutputPath=obj/First/
+binary-test-compile: dotnet build Second.csproj -c Release -o out --nologo -p:BaseIntermediateOutputPath=obj/Second/
