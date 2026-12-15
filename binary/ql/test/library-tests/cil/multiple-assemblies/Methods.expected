@@ -1,6 +1,4 @@
 | A.First | .ctor |
 | A.First | InFirst |
-| A.First | InSecond |
 | B.Second | .ctor |
-| B.Second | InFirst |
 | B.Second | InSecond |
