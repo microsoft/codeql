@@ -1,5 +1,5 @@
 name: codeql/java-all
-version: 9.3.3
+version: 9.3.6
 groups: java
 dbscheme: config/semmlecode.dbscheme
 extractor: java
@@ -23,5 +23,8 @@ dataExtensions:
   - ext/*.model.yml
   - ext/generated/**/*.model.yml
   - ext/experimental/*.model.yml
+  - ext/*.model.json
+  - ext/generated/**/*.model.json
+  - ext/experimental/*.model.json
 warnOnImplicitThis: true
 compileForOverlayEval: true
