@@ -129,7 +129,7 @@ module TaintReach {
   }
 
   module TaintReachConfig implements DataFlow::ConfigSig {
-    predicate isSource(DataFlow::Node node) { Models::isSource(node, _) }
+    predicate isSource(DataFlow::Node node) { Models::isSource(node, ["local", "remote"]) }
 
     predicate isSink(DataFlow::Node node) { node instanceof Candidate }
   }
@@ -143,7 +143,7 @@ module TaintReach {
   int numberOfCandidates() { result = count(Candidate c) }
 
   int perMillionNodes() {
-    result = (numberOfTaintedNodes() * 1000000) / numberOfCandidates()
+    result = ((numberOfTaintedNodes() * 1000000.0) / numberOfCandidates()).floor()
     or
     numberOfCandidates() = 0 and result = 0
   }

@@ -781,6 +781,16 @@ module MakeCfgNodes<LocationSig Loc, InputSig<Loc> Input> {
     }
 
     /**
+     * A configuration predicate expression resulting from expansion of a `cfg!` macro call.
+     * It has type `bool` and evaluates to whether the configuration predicate holds.
+     *
+     * Rust-analyzer expands `cfg!(...)` in expression position to its internal `builtin#cfg(...)`
+     * syntax, as illustrated below:
+     * ```rust
+     * builtin#cfg(unix);
+     * builtin#cfg(target_os = "windows");
+     * builtin#cfg(any(unix, target_os = "windows"));
+     * ```
      */
     final class CfgPredExprCfgNode extends CfgNodeFinal, ExprCfgNode {
       private CfgPredExpr node;
@@ -806,6 +816,19 @@ module MakeCfgNodes<LocationSig Loc, InputSig<Loc> Input> {
     }
 
     /**
+     * A configuration predicate pattern resulting from expansion of a `cfg!` macro call.
+     * It matches `true` when the configuration predicate holds and `false` otherwise.
+     *
+     * Rust-analyzer expands `cfg!(...)` in pattern position to its internal `builtin#cfg(...)`
+     * syntax, as illustrated below:
+     * ```rust
+     * match true {
+     *     builtin#cfg(unix) => (),
+     *     builtin#cfg(target_os = "windows") => (),
+     *     builtin#cfg(any(unix, target_os = "windows")) => (),
+     *     _ => (),
+     * };
+     * ```
      */
     final class CfgPredPatCfgNode extends CfgNodeFinal, PatCfgNode {
       private CfgPredPat node;
@@ -1963,6 +1986,21 @@ module MakeCfgNodes<LocationSig Loc, InputSig<Loc> Input> {
       MacroExpr getMacroExpr() { result = node }
 
       /**
+       * Gets the `index`th attr of this macro expression (0-based).
+       */
+      AnyAttr getAttr(int index) { result = node.getAttr(index) }
+
+      /**
+       * Gets any of the attrs of this macro expression.
+       */
+      AnyAttr getAnAttr() { result = this.getAttr(_) }
+
+      /**
+       * Gets the number of attrs of this macro expression.
+       */
+      int getNumberOfAttrs() { result = count(int i | exists(this.getAttr(i))) }
+
+      /**
        * Gets the macro call of this macro expression, if it exists.
        */
       MacroCallCfgNode getMacroCall() {
@@ -3034,6 +3072,21 @@ module MakeCfgNodes<LocationSig Loc, InputSig<Loc> Input> {
 
       /** Gets the underlying `StructExpr`. */
       StructExpr getStructExpr() { result = node }
+
+      /**
+       * Gets the `index`th attr of this struct expression (0-based).
+       */
+      AnyAttr getAttr(int index) { result = node.getAttr(index) }
+
+      /**
+       * Gets any of the attrs of this struct expression.
+       */
+      AnyAttr getAnAttr() { result = this.getAttr(_) }
+
+      /**
+       * Gets the number of attrs of this struct expression.
+       */
+      int getNumberOfAttrs() { result = count(int i | exists(this.getAttr(i))) }
 
       /**
        * Gets the struct expression field list of this struct expression, if it exists.
