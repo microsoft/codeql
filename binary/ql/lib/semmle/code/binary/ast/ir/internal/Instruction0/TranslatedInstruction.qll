@@ -38,7 +38,7 @@ abstract class TranslatedX86Instruction extends TranslatedInstruction {
     result = this.getLocalVariable(X86RegisterTag(any(X86::RspRegister sp)))
   }
 
-  final override Location getLocation() { result = instr.getLocation() }
+  final override Location getRawLocation() { result = instr.getLocation() }
 }
 
 abstract class TranslatedCilInstruction extends TranslatedInstruction {
@@ -63,7 +63,7 @@ abstract class TranslatedCilInstruction extends TranslatedInstruction {
     result = this.getLocalVariable(StlocVarTag(index))
   }
 
-  final override Location getLocation() { result = instr.getLocation() }
+  final override Location getRawLocation() { result = instr.getLocation() }
 }
 
 /**
@@ -2721,7 +2721,7 @@ abstract class TranslatedJvmInstruction extends TranslatedInstruction {
     result = this.getLocalVariable(JvmLocalVarTag(index))
   }
 
-  final override Location getLocation() { result = instr.getLocation() }
+  final override Location getRawLocation() { result = instr.getLocation() }
 }
 
 /**

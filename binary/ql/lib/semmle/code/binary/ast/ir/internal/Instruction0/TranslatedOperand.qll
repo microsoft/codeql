@@ -42,7 +42,7 @@ abstract class TranslatedX86Operand extends TranslatedOperand {
 
   final override string toString() { result = "Translation of " + op }
 
-  final override Location getLocation() { none() } // TODO: Implement this
+  final override Location getRawLocation() { none() } // TODO: Implement this
 }
 
 TranslatedOperand getTranslatedOperand(Element op) {
