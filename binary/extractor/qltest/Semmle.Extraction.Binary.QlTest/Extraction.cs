@@ -46,7 +46,8 @@ internal static class Extraction
     /// Extracts every file in `out/` that the extractor accepts, and returns the extractor's
     /// exit code.
     /// </summary>
-    public static int Extract(ExtractorKind kind, string outDir, ExtractorEnvironment env, ProcessRunner runner)
+    public static int Extract(ExtractorKind kind, string outDir, ExtractorEnvironment env, ProcessRunner runner,
+        IReadOnlyList<SourceFile> sources)
     {
         var extensions = ExtractorKinds.BinaryExtensions(kind);
         var binaries = Directory.EnumerateFiles(outDir, "*", SearchOption.AllDirectories)
@@ -63,7 +64,7 @@ internal static class Extraction
         Directory.CreateDirectory(env.TrapDir);
         if (kind == ExtractorKind.Cil)
         {
-            CilExtraction.Extract(binaries, env);
+            CilExtraction.Extract(binaries, sources, env);
             return 0;
         }
 

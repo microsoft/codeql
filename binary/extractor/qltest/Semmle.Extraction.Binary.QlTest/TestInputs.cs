@@ -77,8 +77,8 @@ internal static class SourceFiles
 
     /// <summary>
     /// Finds the source files in the test directory and its subdirectories (e.g. Java package
-    /// directories), ignoring test databases and the top-level `out`, `bin` and `obj` build
-    /// output directories (`dotnet build` generates `.cs` files in `obj`). The result is sorted
+    /// directories), ignoring test databases and project build outputs, including generated
+    /// `.cs` files in nested projects' `obj` directories. The result is sorted
     /// so that the source archive is the same on every machine.
     /// </summary>
     public static IReadOnlyList<SourceFile> Find(string testDir)
@@ -105,7 +105,8 @@ internal static class SourceFiles
         foreach (var subDir in Directory.EnumerateDirectories(dir))
         {
             var name = Path.GetFileName(subDir);
-            var isBuildOutput = dir == testDir && buildOutputDirectories.Contains(name);
+            var isBuildOutput = buildOutputDirectories.Contains(name) &&
+                (dir == testDir || Directory.EnumerateFiles(dir, "*.csproj").Any());
             if (isBuildOutput || name.EndsWith(".testproj", StringComparison.Ordinal))
             {
                 continue;

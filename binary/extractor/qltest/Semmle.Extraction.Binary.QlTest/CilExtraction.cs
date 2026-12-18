@@ -7,8 +7,10 @@ namespace Semmle.Extraction.Binary.QlTest;
 
 internal static class CilExtraction
 {
-    public static void Extract(IReadOnlyList<string> binaries, ExtractorEnvironment env)
+    public static void Extract(IReadOnlyList<string> binaries, IReadOnlyList<SourceFile> sources,
+        ExtractorEnvironment env)
     {
+        TestSource.ReadSources(sources, env.TrapDir);
         var extractedFixture = false;
         for (var i = 0; i < binaries.Count; i++)
         {
