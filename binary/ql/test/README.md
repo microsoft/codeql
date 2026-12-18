@@ -33,17 +33,16 @@ A test directory contains sources for exactly one extractor.
 
 1. Build the `binary` extractor pack, which is the extractor of this test pack, into your CodeQL CLI
    folder, together with the extractors for the tests you want to run:
-   - `-qltest`: the test driver and the pack's metadata (always needed)
+   - `-qltest`: the test driver, shared CIL extraction library and pack metadata (always needed)
    - `-x86`: the x86 extractor (Windows only; run it with `-init` first, which fetches its
      dependencies)
-   - `-cil`: the CIL extractor
+   - `-cil`: the standalone CIL extractor (not required for CIL tests)
    - `-jvm`: the JVM extractor
 
    Use `binary/build-macos.sh` on macOS and Linux, and `binary/build-win64.ps1` on Windows, each
-   option with `-cliFolder <cli>`. All extractors are installed into the `binary` pack's `tools/<platform>`
-   folder, where the test driver finds them. (`-cil` and `-jvm` also build the standalone `cil` and
-   `jvm` packs.) Build them all with the same .NET SDK, as they share one copy of the .NET runtime
-   there.
+   option with `-cliFolder <cli>`. The driver runs CIL extraction in-process and invokes the x86
+   and JVM executables in the `binary` pack's `tools/<platform>` folder. Build the tools with
+   the same .NET SDK, as they share one copy of the .NET runtime there.
 2. Make sure the compilers used by the `options` files are installed and on `PATH` (see below).
    For x86 tests, this means running from a Visual Studio developer prompt, so that `cl` works.
 3. Run `codeql test run binary/ql/test` (or a subdirectory). Use `--learn` to create or update

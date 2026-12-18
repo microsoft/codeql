@@ -167,8 +167,6 @@ function cil {
   Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme") -Destination $cilFolder -Force
   Copy-Item -Path (Join-Path $qlLibFolder "semmlecode.binary.dbscheme.stats") -Destination $cilFolder -Force
   Copy-Item -Path "$PSScriptRoot/tools/cil/*" -Destination (Join-Path $cilFolder "tools") -Recurse -Force
-
-  install-into-binary-pack $toolsWin64Folder
 }
 
 function jvm {
@@ -195,8 +193,8 @@ function jvm {
 }
 
 # Builds the qltest driver that `codeql test run` uses for the tests in ql/test (see
-# ql/test/README.md), together with the binary pack's metadata and hook scripts. The extractors for
-# the tests are installed into the same pack by the corresponding build options.
+# ql/test/README.md), together with the binary pack's metadata and hook scripts. The driver references
+# the CIL library directly; other extractors run as executables.
 function qltest {
   Push-Location extractor/qltest
   $toolsWin64Folder = Join-Path (Join-Path (Join-Path $cliFolder "binary") "tools") "win64"

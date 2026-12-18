@@ -8,4 +8,8 @@
     <RuntimeIdentifiers>osx-arm64;osx-x64;linux-x64;win-x64</RuntimeIdentifiers>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../../cil/Semmle.Extraction.CSharp.IL.Core/Semmle.Extraction.CSharp.IL.Core.csproj" />
+  </ItemGroup>
+
 </Project>
