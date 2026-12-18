@@ -133,7 +133,7 @@ class TranslatedX86Function extends TranslatedFunction, TTranslatedX86Function {
     )
   }
 
-  final override Location getLocation() { result = entry.getLocation() }
+  final override Location getRawLocation() { result = entry.getLocation() }
 }
 
 class TranslatedCilParameter extends TranslatedElement, TTranslatedCilParameter {
@@ -143,7 +143,7 @@ class TranslatedCilParameter extends TranslatedElement, TTranslatedCilParameter 
 
   override Element getRawElement() { result = p }
 
-  final override Location getLocation() { result = p.getLocation() }
+  final override Location getRawLocation() { result = p.getLocation() }
 
   override Variable getResultVariable() { none() }
 
@@ -193,7 +193,7 @@ class TranslatedCilMethod extends TranslatedFunction, TTranslatedCilMethod {
 
   override Element getRawElement() { result = method }
 
-  final override Location getLocation() { result = method.getLocation() }
+  final override Location getRawLocation() { result = method.getLocation() }
 
   override predicate hasBodyInstruction(
     Opcode opcode, InstructionTag tag, Option<Variable>::Option v
@@ -249,7 +249,7 @@ class TranslatedJvmParameter extends TranslatedElement, TTranslatedJvmParameter 
 
   override Element getRawElement() { result = p }
 
-  final override Location getLocation() { result = p.getLocation() }
+  final override Location getRawLocation() { result = p.getLocation() }
 
   override Variable getResultVariable() { none() }
 
@@ -299,7 +299,7 @@ class TranslatedJvmMethod extends TranslatedFunction, TTranslatedJvmMethod {
 
   override Element getRawElement() { result = method }
 
-  final override Location getLocation() { result = method.getLocation() }
+  final override Location getRawLocation() { result = method.getLocation() }
 
   override predicate hasBodyInstruction(
     Opcode opcode, InstructionTag tag, Option<Variable>::Option v

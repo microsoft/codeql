@@ -160,13 +160,17 @@ build_cil() {
   cp "${SCRIPT_DIR}/tools/cil/"* "${cil_folder}/tools/"
   chmod +x "${cil_folder}/tools/"*.sh
 
-  install_into_binary_pack "${tools_folder}"
+  echo "CIL extractor built successfully to ${cil_folder}"
+}
 
-  echo "CIL extractor built successfully to ${cil_folder} and ${CLI_FOLDER}/binary"
+clean_cil_core() {
+  rm -rf "${SCRIPT_DIR}/extractor/cil/Semmle.Extraction.CSharp.IL.Core/bin"
+  rm -rf "${SCRIPT_DIR}/extractor/cil/Semmle.Extraction.CSharp.IL.Core/obj"
 }
 
 clean_cil() {
   echo "Cleaning CIL build artifacts..."
+  clean_cil_core
   
   local bin_dir="${SCRIPT_DIR}/extractor/cil/Semmle.Extraction.CSharp.IL/bin"
   local obj_dir="${SCRIPT_DIR}/extractor/cil/Semmle.Extraction.CSharp.IL/obj"
@@ -239,8 +243,7 @@ clean_jvm() {
 }
 
 # Builds the qltest driver into the `binary` extractor pack, together with the pack's metadata and
-# hook scripts, so that `codeql test run` can run the tests in ql/test. The extractors for the tests
-# are installed into the same pack by the corresponding build options.
+# hook scripts. The driver references the CIL library directly; other extractors run as executables.
 build_qltest() {
   local binary_folder="${CLI_FOLDER}/binary"
   local tools_folder="${binary_folder}/tools/${PLATFORM}"
@@ -261,6 +264,7 @@ build_qltest() {
 
 clean_qltest() {
   echo "Cleaning qltest driver build artifacts..."
+  clean_cil_core
   rm -rf "${SCRIPT_DIR}/extractor/qltest/Semmle.Extraction.Binary.QlTest/bin"
   rm -rf "${SCRIPT_DIR}/extractor/qltest/Semmle.Extraction.Binary.QlTest/obj"
   echo "qltest driver clean complete"

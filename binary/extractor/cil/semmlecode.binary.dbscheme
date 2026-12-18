@@ -56,6 +56,13 @@ empty_location(
   int location: @location_default ref
 );
 
+/* Source comments extracted by the test driver, without the comment marker. */
+test_comment(
+  unique int id: @test_comment,
+  string text: string ref,
+  int location: @location_default ref
+);
+
 case @x86_instruction.mnemonic of
   0 = @x86_invalid
 | 1 = @x86_aaa

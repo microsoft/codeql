@@ -9,52 +9,36 @@ namespace Semmle.Extraction.CSharp.IL;
 /// </summary>
 public class ILExtractor {
   private readonly TrapWriter trap;
+  private readonly Action<MethodDefinition, Instruction, Label>? onInstructionExtracted;
   private readonly Dictionary<string, Label> methodIds = new();
   private readonly Dictionary<string, Label> typeIds = new();
 
-  public ILExtractor(TrapWriter trapWriter) {
+  public ILExtractor(TrapWriter trapWriter,
+      Action<MethodDefinition, Instruction, Label>? onInstructionExtracted = null) {
     trap = trapWriter;
+    this.onInstructionExtracted = onInstructionExtracted;
   }
 
-  public void Extract(string dllPath) {
-    Console.WriteLine($"Extracting {dllPath}...");
-
-    // Read and process the assembly in a scoped block so it's disposed before file copy
-    using (var assembly = AssemblyDefinition.ReadAssembly(dllPath)) {
-      // Write file info
-      // Files are keyed by their path, like in the C# extractor.
+  public void Extract(string dllPath, AssemblyDefinition assembly) {
     var fileId = trap.DefineLabel($"{dllPath};sourcefile");
-      trap.WriteTuple("files", fileId, dllPath);
+    trap.WriteTuple("files", fileId, dllPath);
 
-      // Write assembly info
-      var assemblyId = trap.DefineFreshLabel();
-      trap.WriteTuple("assemblies", assemblyId, fileId, assembly.Name.Name,
-                      assembly.Name.Version.ToString());
+    var assemblyId = trap.DefineFreshLabel();
+    trap.WriteTuple("assemblies", assemblyId, fileId, assembly.Name.Name,
+                    assembly.Name.Version.ToString());
 
-      foreach (var module in assembly.Modules) {
-        foreach (var type in module.Types) {
-          ExtractType(type);
-        }
+    foreach (var module in assembly.Modules) {
+      foreach (var type in module.Types) {
+        ExtractType(type);
       }
     }
+  }
 
-    // Copy to source archive (after assembly is closed)
-    var cilSourceArchiveDir = Environment.GetEnvironmentVariable(
-        "CODEQL_EXTRACTOR_CIL_SOURCE_ARCHIVE_DIR");
-    if (string.IsNullOrEmpty(cilSourceArchiveDir)) {
-      throw new InvalidOperationException(
-          "Environment variable CODEQL_EXTRACTOR_CIL_SOURCE_ARCHIVE_DIR is not set.");
-    }
-    // Convert absolute path to relative for archive: strip leading / or drive letter
-    var relativeDllPath = dllPath.TrimStart('/').Replace(":", "_");
-    var dllArchivePath = Path.Combine(cilSourceArchiveDir, relativeDllPath);
-    // Ensure directory exists
-    var archiveDir = Path.GetDirectoryName(dllArchivePath);
-    if (!Directory.Exists(archiveDir)) {
-      Directory.CreateDirectory(archiveDir!);
-    }
-    File.Copy(dllPath, dllArchivePath, true);
-    Console.WriteLine($"Extraction complete!");
+  public static void Archive(string dllPath, string archiveDir) {
+    var relativePath = Path.GetFullPath(dllPath).TrimStart('/', '\\').Replace(':', '_');
+    var destination = Path.Combine(archiveDir, relativePath);
+    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+    File.Copy(dllPath, destination, overwrite: true);
   }
 
   private void ExtractType(TypeDefinition type) {
@@ -167,6 +151,7 @@ public class ILExtractor {
       // has max value 0x7FFF). So it underflows to a negative number.
       trap.WriteTuple("il_instruction", instrId, instruction.Offset,
                      (ushort)instruction.OpCode.Value);
+      onInstructionExtracted?.Invoke(method, instruction, instrId);
 
       trap.WriteTuple("il_instruction_method", instrId,
                       methodId);

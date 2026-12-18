@@ -60,7 +60,7 @@ class TranslatedCiLType extends TranslatedType, TTranslatedCilType {
     result = getTranslatedFunction(type.getAMethod())
   }
 
-  final override Location getLocation() { result = type.getLocation() }
+  final override Location getRawLocation() { result = type.getLocation() }
 }
 
 class TranslatedJvmType extends TranslatedType, TTranslatedJvmType {
@@ -78,7 +78,7 @@ class TranslatedJvmType extends TranslatedType, TTranslatedJvmType {
     result = getTranslatedFunction(type.getAMethod())
   }
 
-  final override Location getLocation() { result = type.getLocation() }
+  final override Location getRawLocation() { result = type.getLocation() }
 }
 
 TranslatedType getTranslatedType(Element raw) { result.getRawElement() = raw }

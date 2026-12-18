@@ -333,7 +333,15 @@ abstract class TranslatedElement extends TTranslatedElement {
    */
   abstract TranslatedFunction getEnclosingFunction();
 
-  abstract Location getLocation();
+  /** Gets the underlying element's location, if available. */
+  abstract Location getRawLocation();
+
+  /** Gets the location of this translated element, or an `EmptyLocation` if unmapped. */
+  final Location getLocation() {
+    if exists(this.getRawLocation())
+    then result = this.getRawLocation()
+    else result instanceof EmptyLocation
+  }
 }
 
 /**

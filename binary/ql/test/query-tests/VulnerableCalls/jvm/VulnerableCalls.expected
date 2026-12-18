@@ -1,1 +1,0 @@
-| file://:0:0:0:0 | Call jvm_i4.jvm_call_target jvm_param_0 jvm_param_1 | This call is potentially vulnerable to TEST-JAVA-001 |

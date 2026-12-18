@@ -1,9 +1,0 @@
-vulnerableCallModel
-| test | Logger | log | (java.lang.String) | TEST-JAVA-001 |
-| test | Service | helper | () | TEST-JAVA-001 |
-| test | Service | run | () | TEST-JAVA-001 |
-publicVulnerableCallModel
-| test | Logger | log | (java.lang.String) | TEST-JAVA-001 |
-| test | Service | run | () | TEST-JAVA-001 |
-vulnerableCallLocations
-| file://:0:0:0:0 | Call jvm_i4.jvm_call_target jvm_param_0 jvm_param_1 | test | Logger | log | java.io.PrintStream.println | TEST-JAVA-001 |

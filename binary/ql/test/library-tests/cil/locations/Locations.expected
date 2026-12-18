@@ -1,0 +1,4 @@
+| Test.cs:3:38:3:38 | Ret |
+| Test.cs:7:9:7:20 | Call[Sink] i0.ldarg |
+| Test.cs:7:9:7:20 | i0.ldarg = Copy param_0 |
+| Test.cs:8:5:8:5 | Ret |

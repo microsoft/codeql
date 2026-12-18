@@ -77,7 +77,7 @@ class Instruction extends TInstruction {
 
   Instruction getAPredecessor() { this = result.getASuccessor() }
 
-  Location getLocation() { result instanceof EmptyLocation }
+  Location getLocation() { result = te.getLocation() }
 
   Function getEnclosingFunction() { result = TMkFunction(te.getEnclosingFunction()) }
 

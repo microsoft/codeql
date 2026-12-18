@@ -40,14 +40,14 @@ internal static class SourceArchive
 
 internal static class Extraction
 {
-    private const string CilExtractor = "Semmle.Extraction.CSharp.IL";
     private const string JvmExtractor = "Semmle.Extraction.Java.ByteCode";
 
     /// <summary>
     /// Extracts every file in `out/` that the extractor accepts, and returns the extractor's
     /// exit code.
     /// </summary>
-    public static int Extract(ExtractorKind kind, string outDir, ExtractorEnvironment env, ProcessRunner runner)
+    public static int Extract(ExtractorKind kind, string outDir, ExtractorEnvironment env, ProcessRunner runner,
+        IReadOnlyList<SourceFile> sources)
     {
         var extensions = ExtractorKinds.BinaryExtensions(kind);
         var binaries = Directory.EnumerateFiles(outDir, "*", SearchOption.AllDirectories)
@@ -61,15 +61,20 @@ internal static class Extraction
                 $"extractor accepts ({string.Join(", ", extensions)}).");
         }
 
-        Directory.CreateDirectory(env.ScratchDir);
         Directory.CreateDirectory(env.TrapDir);
+        if (kind == ExtractorKind.Cil)
+        {
+            CilExtraction.Extract(binaries, sources, env);
+            return 0;
+        }
+
+        Directory.CreateDirectory(env.ScratchDir);
         var fileList = Path.Combine(env.ScratchDir, "qltest-files.txt");
         File.WriteAllLines(fileList, binaries);
 
         return kind switch
         {
             ExtractorKind.X86 => ExtractX86(runner, env, fileList),
-            ExtractorKind.Cil => ExtractCil(runner, env, fileList),
             ExtractorKind.Jvm => ExtractJvm(runner, env, fileList),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
@@ -80,12 +85,6 @@ internal static class Extraction
         // The x86 extractor currently only builds on Windows.
         var program = InstalledExtractor(env, "extractor", "x86", "build-win64.ps1 -x86");
         return runner.Run(program, ["--file-list", fileList], extraEnvironment: null);
-    }
-
-    private static int ExtractCil(ProcessRunner runner, ExtractorEnvironment env, string fileList)
-    {
-        var program = InstalledExtractor(env, CilExtractor, "CIL", $"{BuildScript} -cil");
-        return runner.Run(program, [fileList], EnvironmentFor("CIL"));
     }
 
     private static int ExtractJvm(ProcessRunner runner, ExtractorEnvironment env, string fileList)

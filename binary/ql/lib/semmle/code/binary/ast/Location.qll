@@ -1,11 +1,18 @@
 import File
 
+private newtype TLocation =
+  MkLocation(@location loc) or
+  MkEmptyLocation() // This makes sure any database (not just databases created with `codeql test run`) has at least one location entry.
+
 /**
  * A location of a program element.
  */
-class Location extends @location {
+class Location extends TLocation {
+  /** Gets the extracted location, if any. */
+  @location getRawLocation() { this = MkLocation(result) }
+
   /** Gets the file of the location. */
-  File getFile() { none() }
+  File getFile() { locations_default(this.getRawLocation(), result, _, _, _, _) }
 
   /**
    * Holds if this element is at the specified location.
@@ -17,11 +24,20 @@ class Location extends @location {
   predicate hasLocationInfo(
     string filepath, int startline, int startcolumn, int endline, int endcolumn
   ) {
-    none()
+    exists(File f |
+      locations_default(this.getRawLocation(), f, startline, startcolumn, endline, endcolumn) and
+      filepath = f.getAbsolutePath()
+    )
   }
 
   /** Gets a textual representation of this location. */
-  string toString() { none() }
+  string toString() {
+    exists(string path, int sl, int sc, int el, int ec |
+      this.hasLocationInfo(path, sl, sc, el, ec)
+    |
+      toUrl(path, sl, sc, el, ec, result)
+    )
+  }
 
   /** Gets the 1-based line number (inclusive) where this location starts. */
   int getStartLine() { this.hasLocationInfo(_, result, _, _, _) }
@@ -45,6 +61,14 @@ class Location extends @location {
 }
 
 /** An empty location. */
-class EmptyLocation extends Location {
-  EmptyLocation() { this.hasLocationInfo("", 0, 0, 0, 0) }
+class EmptyLocation extends Location, MkEmptyLocation {
+  override predicate hasLocationInfo(
+    string filepath, int startline, int startcolumn, int endline, int endcolumn
+  ) {
+    filepath = "" and
+    startline = 0 and
+    startcolumn = 0 and
+    endline = 0 and
+    endcolumn = 0
+  }
 }

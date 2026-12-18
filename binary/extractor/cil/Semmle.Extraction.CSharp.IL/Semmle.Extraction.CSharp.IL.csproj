@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+    <ProjectReference Include="../Semmle.Extraction.CSharp.IL.Core/Semmle.Extraction.CSharp.IL.Core.csproj" />
   </ItemGroup>
 
 </Project>

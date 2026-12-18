@@ -1,1 +1,0 @@
-binary-test-compile: javac --release 17 -g:none -d out/classes Service.java

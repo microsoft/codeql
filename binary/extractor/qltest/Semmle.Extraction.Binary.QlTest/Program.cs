@@ -56,7 +56,7 @@ internal static class Program
 
         SourceArchive.Add(testDir, sources, env.SourceArchiveDir);
 
-        return Extraction.Extract(extractor, outDir, env, runner);
+        return Extraction.Extract(extractor, outDir, env, runner, sources);
     }
 }
 

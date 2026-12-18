@@ -177,7 +177,7 @@ class Instruction extends @il_instruction {
     )
   }
 
-  Location getLocation() { instruction_location(this, result) }
+  Location getLocation() { instruction_location(this, result.getRawLocation()) }
 
   Method getEnclosingMethod() { result.getAnInstruction() = this }
 
