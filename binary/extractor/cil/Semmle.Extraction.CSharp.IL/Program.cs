@@ -1,3 +1,4 @@
+using Mono.Cecil;
 using Semmle.Extraction.CSharp.IL.Trap;
 
 namespace Semmle.Extraction.CSharp.IL;
@@ -8,7 +9,6 @@ class Program {
   private static bool isAllowedExtension(string extension) =>
       allowedExtensions.Contains(extension);
   static void Main(string[] args) {
-    // Write all args to FOO.txt
     if (args.Length == 0) {
       Console.WriteLine(
           "Usage: Semmle.Extraction.CSharp.IL <path-to-file-list>");
@@ -20,6 +20,10 @@ class Program {
         throw new InvalidOperationException(
             "Environment variable CODEQL_EXTRACTOR_CIL_TRAP_DIR is not set.");
 
+    var archiveDir =
+        Environment.GetEnvironmentVariable("CODEQL_EXTRACTOR_CIL_SOURCE_ARCHIVE_DIR") ??
+        throw new InvalidOperationException(
+            "Environment variable CODEQL_EXTRACTOR_CIL_SOURCE_ARCHIVE_DIR is not set.");
     var listPath = args[0];
     if (!File.Exists(listPath)) {
       throw new FileNotFoundException(
@@ -48,7 +52,10 @@ class Program {
         using var trapWriter = new TrapWriter(outputPath);
         var extractor = new ILExtractor(trapWriter);
 
-        extractor.Extract(dllPath);
+        using (var assembly = AssemblyDefinition.ReadAssembly(dllPath)) {
+          extractor.Extract(dllPath, assembly);
+        }
+        ILExtractor.Archive(dllPath, archiveDir);
 
         Console.WriteLine();
         Console.WriteLine(new string('=', 80));

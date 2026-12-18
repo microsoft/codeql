@@ -16,45 +16,26 @@ public class ILExtractor {
     trap = trapWriter;
   }
 
-  public void Extract(string dllPath) {
-    Console.WriteLine($"Extracting {dllPath}...");
-
-    // Read and process the assembly in a scoped block so it's disposed before file copy
-    using (var assembly = AssemblyDefinition.ReadAssembly(dllPath)) {
-      // Write file info
-      // Files are keyed by their path, like in the C# extractor.
+  public void Extract(string dllPath, AssemblyDefinition assembly) {
     var fileId = trap.DefineLabel($"{dllPath};sourcefile");
-      trap.WriteTuple("files", fileId, dllPath);
+    trap.WriteTuple("files", fileId, dllPath);
 
-      // Write assembly info
-      var assemblyId = trap.DefineFreshLabel();
-      trap.WriteTuple("assemblies", assemblyId, fileId, assembly.Name.Name,
-                      assembly.Name.Version.ToString());
+    var assemblyId = trap.DefineFreshLabel();
+    trap.WriteTuple("assemblies", assemblyId, fileId, assembly.Name.Name,
+                    assembly.Name.Version.ToString());
 
-      foreach (var module in assembly.Modules) {
-        foreach (var type in module.Types) {
-          ExtractType(type);
-        }
+    foreach (var module in assembly.Modules) {
+      foreach (var type in module.Types) {
+        ExtractType(type);
       }
     }
+  }
 
-    // Copy to source archive (after assembly is closed)
-    var cilSourceArchiveDir = Environment.GetEnvironmentVariable(
-        "CODEQL_EXTRACTOR_CIL_SOURCE_ARCHIVE_DIR");
-    if (string.IsNullOrEmpty(cilSourceArchiveDir)) {
-      throw new InvalidOperationException(
-          "Environment variable CODEQL_EXTRACTOR_CIL_SOURCE_ARCHIVE_DIR is not set.");
-    }
-    // Convert absolute path to relative for archive: strip leading / or drive letter
-    var relativeDllPath = dllPath.TrimStart('/').Replace(":", "_");
-    var dllArchivePath = Path.Combine(cilSourceArchiveDir, relativeDllPath);
-    // Ensure directory exists
-    var archiveDir = Path.GetDirectoryName(dllArchivePath);
-    if (!Directory.Exists(archiveDir)) {
-      Directory.CreateDirectory(archiveDir!);
-    }
-    File.Copy(dllPath, dllArchivePath, true);
-    Console.WriteLine($"Extraction complete!");
+  public static void Archive(string dllPath, string archiveDir) {
+    var relativePath = Path.GetFullPath(dllPath).TrimStart('/', '\\').Replace(':', '_');
+    var destination = Path.Combine(archiveDir, relativePath);
+    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+    File.Copy(dllPath, destination, overwrite: true);
   }
 
   private void ExtractType(TypeDefinition type) {

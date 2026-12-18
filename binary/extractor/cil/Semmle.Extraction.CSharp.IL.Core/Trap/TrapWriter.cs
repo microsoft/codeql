@@ -4,8 +4,7 @@ using System.Text;
 namespace Semmle.Extraction.CSharp.IL.Trap;
 
 /// <summary>
-/// Simple TRAP file writer - just writes tuples as text lines.
-/// We'll create the schema later to match what we write here.
+/// Writes TRAP labels and tuples as text.
 /// </summary>
 public class TrapWriter : IDisposable {
   private readonly TextWriter writer;

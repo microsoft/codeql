@@ -4,6 +4,8 @@ VisualStudioVersion = 17.5.2.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Semmle.Extraction.CSharp.IL", "Semmle.Extraction.CSharp.IL\Semmle.Extraction.CSharp.IL.csproj", "{9CC5FC95-D89A-3981-50B3-4EB6053D7695}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Semmle.Extraction.CSharp.IL.Core", "Semmle.Extraction.CSharp.IL.Core\Semmle.Extraction.CSharp.IL.Core.csproj", "{FA61DEC2-6081-439B-95EC-13E38011AE9B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -14,6 +16,10 @@ Global
 		{9CC5FC95-D89A-3981-50B3-4EB6053D7695}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9CC5FC95-D89A-3981-50B3-4EB6053D7695}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9CC5FC95-D89A-3981-50B3-4EB6053D7695}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FA61DEC2-6081-439B-95EC-13E38011AE9B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA61DEC2-6081-439B-95EC-13E38011AE9B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA61DEC2-6081-439B-95EC-13E38011AE9B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA61DEC2-6081-439B-95EC-13E38011AE9B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
