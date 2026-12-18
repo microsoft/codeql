@@ -112,6 +112,35 @@ The project compiles all `.cs` files in the test directory. `dotnet build` also 
 directory there, which is git-ignored and not treated as test sources. If the installed .NET SDK
 doesn't match the target framework, `dotnet build` downloads the reference assemblies from NuGet.
 
+### Inline expectations for CIL
+
+CIL tests must be self-contained. Build every managed assembly in `out/` from the test's own
+sources and include its matching portable PDB. Multiple assemblies are supported, but don't copy
+third-party DLLs into `out/`. The driver skips native apphosts.
+
+The driver uses the PDBs to map IL instructions to C# source spans and extracts `//` comments
+using Roslyn's syntax parser. No `options` switch is needed. Standalone CIL extraction does
+neither. Do not remap source paths. Rebuild with `-qltest` after changing the driver or dbscheme.
+
+For library tests, import `utils.test.InlineExpectationsTest`, implement `TestSig` and import
+`MakeTest` as in [Calls.ql](library-tests/cil/inline-expectations/Calls.ql). This test checks
+the static targets of IR calls against `call` annotations. For example:
+
+```csharp
+var value = Source(); // $ call=Source
+Sink(value);          // $ call=Sink
+```
+
+Put a comment on the **last line** of a multiline
+statement. For two targets on one line, use `// $ call=Source call=Sink`. The matcher checks
+presence, not multiplicity. A passing library test normally has an empty `.expected` file.
+Use table tests for exact IL offsets, instruction counts and code without a visible sequence point.
+The driver does not support `#line` remapping or expectations inside conditional compilation blocks.
+
+Run `codeql test run --learn` to generate baselines, check the results, then rerun without
+`--learn`. To check an assertion, temporarily remove a marker: the test should report the
+corresponding unexpected result.
+
 ### Example: Java → JVM bytecode
 
 ```
