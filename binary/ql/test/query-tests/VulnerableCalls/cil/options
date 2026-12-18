@@ -1,1 +1,0 @@
-binary-test-compile: dotnet build test.csproj -c Release -o out --nologo

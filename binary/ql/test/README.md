@@ -1,6 +1,6 @@
 # Binary tests
 
-Tests for the binary analysis libraries and queries, covering three extractors that share one
+Tests for the binary analysis libraries, covering three extractors that share one
 database schema:
 
 - **x86**: native x86-64 PE binaries compiled from C/C++;
@@ -25,8 +25,6 @@ library-tests/
   x86/<topic>/   main.c                 options  Foo.ql  Foo.expected
   cil/<topic>/   Test.cs  test.csproj   options  Foo.ql  Foo.expected
   jvm/<topic>/   Test.java              options  Foo.ql  Foo.expected
-query-tests/
-  <Query>/<case>/  sources  options  <Query>.qlref  <Query>.expected
 ```
 
 A test directory contains sources for exactly one extractor.
