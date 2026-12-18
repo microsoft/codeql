@@ -9,11 +9,14 @@ namespace Semmle.Extraction.CSharp.IL;
 /// </summary>
 public class ILExtractor {
   private readonly TrapWriter trap;
+  private readonly Action<MethodDefinition, Instruction, Label>? onInstructionExtracted;
   private readonly Dictionary<string, Label> methodIds = new();
   private readonly Dictionary<string, Label> typeIds = new();
 
-  public ILExtractor(TrapWriter trapWriter) {
+  public ILExtractor(TrapWriter trapWriter,
+      Action<MethodDefinition, Instruction, Label>? onInstructionExtracted = null) {
     trap = trapWriter;
+    this.onInstructionExtracted = onInstructionExtracted;
   }
 
   public void Extract(string dllPath, AssemblyDefinition assembly) {
@@ -148,6 +151,7 @@ public class ILExtractor {
       // has max value 0x7FFF). So it underflows to a negative number.
       trap.WriteTuple("il_instruction", instrId, instruction.Offset,
                      (ushort)instruction.OpCode.Value);
+      onInstructionExtracted?.Invoke(method, instruction, instrId);
 
       trap.WriteTuple("il_instruction_method", instrId,
                       methodId);

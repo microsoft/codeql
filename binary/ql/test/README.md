@@ -99,6 +99,8 @@ together with a project file, e.g. `test.csproj`:
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <DebugType>portable</DebugType>
+    <DeterministicSourcePaths>false</DeterministicSourcePaths>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <OutputType>Library</OutputType>
