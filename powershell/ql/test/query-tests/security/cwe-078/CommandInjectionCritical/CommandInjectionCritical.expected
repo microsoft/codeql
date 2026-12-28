@@ -1,0 +1,23 @@
+edges
+| test.ps1:3:11:3:24 | text | test.ps1:5:32:5:36 | Text | provenance |  |
+| test.ps1:21:1:21:10 | inputText | test.ps1:22:24:22:33 | inputText | provenance |  |
+| test.ps1:21:1:21:10 | inputText | test.ps1:26:52:26:76 | Write-Output $inputText | provenance | Sink:MaD:116 |
+| test.ps1:21:1:21:10 | inputText | test.ps1:27:5:27:34 | (...) | provenance |  |
+| test.ps1:21:1:21:10 | inputText | test.ps1:28:1:28:10 | inputText | provenance |  |
+| test.ps1:21:14:21:35 | Call to read-host | test.ps1:21:1:21:10 | inputText | provenance | Src:MaD:0  |
+| test.ps1:22:24:22:33 | inputText | test.ps1:3:11:3:24 | text | provenance |  |
+nodes
+| test.ps1:3:11:3:24 | text | semmle.label | text |
+| test.ps1:5:32:5:36 | Text | semmle.label | Text |
+| test.ps1:21:1:21:10 | inputText | semmle.label | inputText |
+| test.ps1:21:14:21:35 | Call to read-host | semmle.label | Call to read-host |
+| test.ps1:22:24:22:33 | inputText | semmle.label | inputText |
+| test.ps1:26:52:26:76 | Write-Output $inputText | semmle.label | Write-Output $inputText |
+| test.ps1:27:5:27:34 | (...) | semmle.label | (...) |
+| test.ps1:28:1:28:10 | inputText | semmle.label | inputText |
+subpaths
+#select
+| test.ps1:5:32:5:36 | Text | test.ps1:21:14:21:35 | Call to read-host | test.ps1:5:32:5:36 | Text | This PowerShell code depends on $@. | test.ps1:21:14:21:35 | Call to read-host | external input |
+| test.ps1:26:52:26:76 | Write-Output $inputText | test.ps1:21:14:21:35 | Call to read-host | test.ps1:26:52:26:76 | Write-Output $inputText | This PowerShell code depends on $@. | test.ps1:21:14:21:35 | Call to read-host | external input |
+| test.ps1:27:5:27:34 | (...) | test.ps1:21:14:21:35 | Call to read-host | test.ps1:27:5:27:34 | (...) | This PowerShell code depends on $@. | test.ps1:21:14:21:35 | Call to read-host | external input |
+| test.ps1:28:1:28:10 | inputText | test.ps1:21:14:21:35 | Call to read-host | test.ps1:28:1:28:10 | inputText | This PowerShell code depends on $@. | test.ps1:21:14:21:35 | Call to read-host | external input |

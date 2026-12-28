@@ -1,7 +1,7 @@
 /**
- * @name Uncontrolled command line from param to CmdletBinding
- * @description Using externally controlled strings in a command line may allow a malicious
- *              user to change the meaning of the command.
+ * @name External input used as PowerShell code
+ * @description Using externally controlled text as PowerShell code may allow an attacker
+ *              to change what code is interpreted.
  * @kind path-problem
  * @problem.severity error
  * @security-severity 9.8
@@ -10,50 +10,31 @@
  * @tags correctness
  *       security
  *       external/cwe/cwe-078
- *       external/cwe/cwe-088
  */
 
-import powershell
-import semmle.code.powershell.security.CommandInjectionCustomizations::CommandInjection
-import semmle.code.powershell.dataflow.TaintTracking
+import PowerShellCodeTextSinks
 import semmle.code.powershell.dataflow.DataFlow
-
-abstract class CriticalSource extends DataFlow::Node {
-    /** Gets a string that describes the type of this flow source. */
-    abstract string getSourceType();
-}
-
-class CmdletBindingParam extends CriticalSource {
-    CmdletBindingParam(){
-        exists(Attribute a, Function f | 
-            a.getAName() = "CmdletBinding" and 
-            f = a.getEnclosingFunction() and 
-            this.asParameter() = f.getAParameter()    
-        )
-    }
-    override string getSourceType(){
-        result = "param to CmdletBinding function"
-    }
-}
-
+import semmle.code.powershell.dataflow.TaintTracking
+import semmle.code.powershell.dataflow.flowsources.FlowSources
 
 private module Config implements DataFlow::ConfigSig {
-  predicate isSource(DataFlow::Node source) { source instanceof CriticalSource }
+  predicate isSource(DataFlow::Node source) {
+    source instanceof SourceNode and not source instanceof EnvironmentVariableSource
+  }
 
-  predicate isSink(DataFlow::Node sink) { sink instanceof Sink }
+  predicate isSink(DataFlow::Node sink) { sink = getAPowerShellCodeTextSink() }
 
-  predicate isBarrier(DataFlow::Node node) { node instanceof Sanitizer }
+  predicate isBarrier(DataFlow::Node node) {
+    // Scalar integer binding cannot carry arbitrary PowerShell syntax.
+    node.asParameter().getStaticType() = ["int32", "int64"]
+  }
 }
 
-/**
- * Taint-tracking for reasoning about command-injection vulnerabilities.
- */
 module CommandInjectionCriticalFlow = TaintTracking::Global<Config>;
+
 import CommandInjectionCriticalFlow::PathGraph
 
-from CommandInjectionCriticalFlow::PathNode source, CommandInjectionCriticalFlow::PathNode sink, CriticalSource sourceNode
-where
-  CommandInjectionCriticalFlow::flowPath(source, sink) and
-  sourceNode = source.getNode()
-select sink.getNode(), source, sink, "This command depends on a $@.", sourceNode,
-  sourceNode.getSourceType()
+from CommandInjectionCriticalFlow::PathNode source, CommandInjectionCriticalFlow::PathNode sink
+where CommandInjectionCriticalFlow::flowPath(source, sink)
+select sink.getNode(), source, sink, "This PowerShell code depends on $@.", source.getNode(),
+  "external input"

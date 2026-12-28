@@ -3,61 +3,60 @@
   "qhelp.dtd">
 <qhelp>
 <overview>
-<p>Code that passes user input directly to
-<code>Invoke-Expression</code>, <code>&amp;</code>, or some other library
-routine that executes a command, allows the user to execute malicious
-code.</p>
+<p>
+When PowerShell parses or evaluates text as code, external input in that text can
+change the code being interpreted. Passing an external string directly is enough;
+the string does not have to be concatenated with other text or interpolated.
+</p>
 
-<p>The following are considered dangerous sinks: </p>
+<p>
+This query follows modeled sources of external input, such as <code>Read-Host</code>,
+top-level script parameters, and modeled network or file input. A function parameter
+is not treated as external input just because the function uses
+<code>[CmdletBinding()]</code>. Environment variables are not treated as sources
+on their own.
+</p>
+
+<p>The query checks the code-text input to:</p>
 <ul>
-  <li>Invoke-Expression</li>
-  <li>InvokeScript</li>
-  <li>CreateNestedPipeline</li>
-  <li>AddScript</li>
-  <li>powershell</li>
-  <li>cmd</li>
-  <li>Foreach-Object</li>
-  <li>Invoke</li>
-  <li>CreateScriptBlock</li>
-  <li>NewScriptBlock</li>
-  <li>ExpandString</li>
+  <li><code>Invoke-Expression</code>, including the built-in <code>iex</code> alias.</li>
+  <li><code>[ScriptBlock]::Create()</code> and <code>PowerShell.AddScript()</code>.</li>
+  <li><code>NewScriptBlock()</code>, the single-argument form of <code>InvokeScript()</code>,
+  and <code>ExpandString()</code> on an <code>InvokeCommand</code> object obtained from
+  <code>$ExecutionContext</code>. <code>ExpandString()</code> can evaluate expressions
+  embedded in the text.</li>
 </ul>
 
+<p>
+It does not check ordinary command arguments, command or file targets of
+<code>&amp;</code> or dot-sourcing, invocation of an already-constructed script block,
+or arguments to external shell executables. An alert shows a data flow into a
+code-text input; it does not establish that the resulting code runs, or that it
+runs remotely or with elevated privileges. Application-specific validation may
+need separate review.
+</p>
 </overview>
 <recommendation>
-
-<p>If possible, use hard-coded string literals to specify the command to run
-or library to load. Instead of passing the user input directly to the
-process or library function, examine the user input and then choose
-among hard-coded string literals.</p>
-
-<p>If the applicable libraries or commands cannot be determined at
-compile time, then add code to verify that the user input string is
-safe before using it.</p>
-
+<p>
+Keep executable code fixed and pass external values as separate arguments.
+Call a known cmdlet directly, or use a fixed script block with parameters.
+When input selects an operation, map it to an explicit set of trusted operations
+instead of interpreting the input as code.
+</p>
 </recommendation>
 <example>
-
-<p>The following example shows code that takes a shell script that can be changed
-maliciously by a user, and passes it straight to <code>Invoke-Expression</code>
-without examining it first.</p>
-
-<sample src="examples/command_injection.ps1" />
-
+<p>
+This example passes the user-supplied value directly to <code>Get-Item</code> as
+its <code>-LiteralPath</code> argument. PowerShell does not interpret the value
+as code.
+</p>
+<pre>$path = Read-Host 'Enter a path'
+Get-Item -LiteralPath $path</pre>
 </example>
 <references>
-
 <li>
-OWASP:
-<a href="https://www.owasp.org/index.php/Command_Injection">Command Injection</a>.
+PowerShell:
+<a href="https://devblogs.microsoft.com/powershell/invoke-expression-considered-harmful/">Invoke-Expression considered harmful</a>.
 </li>
-<li>
-Injection Hunter:
-<a href="https://devblogs.microsoft.com/powershell/powershell-injection-hunter-security-auditing-for-powershell-scripts/">PowerShell Injection Hunter: Security Auditing for PowerShell Scripts</a>.
-</li>
-<!--  LocalWords:  CWE untrusted unsanitized Runtime
- -->
-
-
 </references>
 </qhelp>
