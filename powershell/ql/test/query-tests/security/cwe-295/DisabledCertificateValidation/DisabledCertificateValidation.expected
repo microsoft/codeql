@@ -1,0 +1,13 @@
+| test.ps1:6:44:6:64 | true | The -SkipCertificateCheck switch disables server certificate validation. |
+| test.ps1:7:66:7:70 | true | The -SkipCertificateCheck switch disables server certificate validation. |
+| test.ps1:8:25:8:45 | true | The -SkipCertificateCheck switch disables server certificate validation. |
+| test.ps1:11:28:11:39 | true | The -SkipCACheck switch disables server certificate validation. |
+| test.ps1:11:41:11:52 | true | The -SkipCNCheck switch disables server certificate validation. |
+| test.ps1:12:33:12:44 | true | The -SkipCACheck switch disables server certificate validation. |
+| test.ps1:15:1:15:69 | servercertificatevalidationcallback | This certificate validation callback accepts every server certificate. |
+| test.ps1:16:1:16:62 | servercertificatevalidationcallback | This certificate validation callback accepts every server certificate. |
+| test.ps1:17:1:17:69 | servercertificatevalidationcallback | This certificate validation callback accepts every server certificate. |
+| test.ps1:18:1:18:69 | servercertificatevalidationcallback | This certificate validation callback accepts every server certificate. |
+| test.ps1:22:1:22:50 | servercertificatecustomvalidationcallback | This certificate validation callback accepts every server certificate. |
+| test.ps1:23:1:23:50 | servercertificatecustomvalidationcallback | DangerousAcceptAnyServerCertificateValidator accepts every server certificate. |
+| test.ps1:26:1:26:51 | certificatepolicy | Replacing ServicePointManager.CertificatePolicy overrides server certificate validation. |

@@ -1,0 +1,2 @@
+query: queries/security/cwe-319/InsecureSqlConnection.ql
+postprocess: utils/test/InlineExpectationsTestQuery.ql

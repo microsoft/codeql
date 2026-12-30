@@ -1,0 +1,11 @@
+| test.ps1:6:56:6:116 | Server=db.contoso.com;Database=app;Integrated Security=true | This SQL connection string does not specify Encrypt=True. |
+| test.ps1:7:52:7:112 | Server=db.contoso.com;Database=app;Integrated Security=true | This SQL connection string does not specify Encrypt=True. |
+| test.ps1:10:80:10:82 | cs | This SQL connection string does not specify Encrypt=True. |
+| test.ps1:13:55:13:104 | Server=db.contoso.com;Database=app;Encrypt=False | This SQL connection string disables encryption. |
+| test.ps1:15:26:15:84 | Data Source=db.contoso.com;Initial Catalog=app;Encrypt=no | This SQL connection string disables encryption. |
+| test.ps1:17:1:17:16 | encrypt | Setting Encrypt to $false disables encryption for this SQL connection. |
+| test.ps1:18:73:18:80 | Optional | Invoke-Sqlcmd -Encrypt Optional does not enforce encryption. |
+| test.ps1:19:33:19:82 | Server=db.contoso.com;Database=app;Encrypt=False | This SQL connection string disables encryption. |
+| test.ps1:22:55:22:118 | Server=db.contoso.com;Encrypt=True;TrustServerCertificate=True | This SQL connection string trusts the server certificate without validation. |
+| test.ps1:23:1:23:31 | trustservercertificate | Setting TrustServerCertificate to $true disables server certificate validation. |
+| test.ps1:24:64:24:86 | true | Invoke-Sqlcmd -TrustServerCertificate disables server certificate validation. |

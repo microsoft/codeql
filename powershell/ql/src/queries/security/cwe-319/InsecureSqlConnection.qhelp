@@ -1,0 +1,46 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Connections to SQL Server carry credentials and query results. If the connection is not
+      encrypted, or if the client trusts any server certificate, an attacker on the network can
+      read or modify this traffic or impersonate the server.
+    </p>
+    <p>
+      This query reports SQL Server connections that:
+    </p>
+    <ul>
+      <li>use a connection string with <code>Encrypt=False</code>, <code>Encrypt=No</code> or
+        <code>Encrypt=Optional</code>;</li>
+      <li>use a connection string with <code>TrustServerCertificate=True</code>;</li>
+      <li>pass a connection string without an <code>Encrypt</code> setting to
+        <code>System.Data.SqlClient</code>, which does not encrypt by default;</li>
+      <li>set <code>Encrypt</code> to <code>$false</code> or
+        <code>TrustServerCertificate</code> to <code>$true</code> on a
+        <code>SqlConnectionStringBuilder</code>; or</li>
+      <li>call <code>Invoke-Sqlcmd</code> with <code>-Encrypt Optional</code> or
+        <code>-TrustServerCertificate</code>.</li>
+    </ul>
+  </overview>
+  <recommendation>
+    <p>
+      Set <code>Encrypt=True</code> (or <code>Encrypt=Strict</code> with
+      <code>Microsoft.Data.SqlClient</code>) and leave <code>TrustServerCertificate</code> set to
+      <code>False</code>. Prefer <code>Microsoft.Data.SqlClient</code>, which encrypts by
+      default. If the server uses a private certificate, trust its certificate authority on the
+      client instead of disabling validation.
+    </p>
+  </recommendation>
+  <example>
+    <p>In the following example, SQL Server connections are made without enforced encryption:</p>
+    <sample src="examples/InsecureSqlConnectionBad.ps1" />
+    <p>The following example requires encryption and validates the server certificate:</p>
+    <sample src="examples/InsecureSqlConnectionGood.ps1" />
+  </example>
+  <references>
+    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/sql/connect/ado-net/connection-string-syntax">Connection string syntax</a>.</li>
+    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/powershell/module/sqlserver/invoke-sqlcmd">Invoke-Sqlcmd</a>.</li>
+    <li>CWE-319: <a href="https://cwe.mitre.org/data/definitions/319.html">Cleartext Transmission of Sensitive Information</a>.</li>
+    <li>CWE-295: <a href="https://cwe.mitre.org/data/definitions/295.html">Improper Certificate Validation</a>.</li>
+  </references>
+</qhelp>

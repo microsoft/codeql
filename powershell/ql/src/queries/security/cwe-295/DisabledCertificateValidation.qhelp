@@ -1,0 +1,43 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      TLS protects traffic only if the client verifies that the server certificate is valid and
+      was issued for the host being contacted. Code that skips this check accepts any
+      certificate, so an attacker who can intercept the connection can impersonate the server
+      and read or modify the traffic, including credentials and tokens.
+    </p>
+    <p>
+      In PowerShell, certificate validation is commonly disabled by passing
+      <code>-SkipCertificateCheck</code> to <code>Invoke-WebRequest</code> or
+      <code>Invoke-RestMethod</code>, by passing <code>-SkipCACheck</code> or
+      <code>-SkipCNCheck</code> to <code>New-PSSessionOption</code> or
+      <code>New-WSManSessionOption</code>, by assigning a callback that always returns
+      <code>$true</code> to <code>ServerCertificateValidationCallback</code> or
+      <code>ServerCertificateCustomValidationCallback</code>, by using
+      <code>HttpClientHandler.DangerousAcceptAnyServerCertificateValidator</code>, or by
+      replacing the legacy <code>ServicePointManager.CertificatePolicy</code>.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Use the default certificate validation. If a server uses a self-signed or private
+      certificate, install the issuing certificate authority in the appropriate trust store
+      instead of disabling validation. If a custom validation callback is unavoidable, accept a
+      certificate only when there are no <code>SslPolicyErrors</code> or when it matches a
+      pinned certificate, and reject everything else.
+    </p>
+  </recommendation>
+  <example>
+    <p>In the following example, server certificate validation is disabled in several ways:</p>
+    <sample src="examples/DisabledCertificateValidationBad.ps1" />
+    <p>The following example keeps the default validation, or only accepts valid certificates:</p>
+    <sample src="examples/DisabledCertificateValidationGood.ps1" />
+  </example>
+  <references>
+    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod">Invoke-RestMethod</a>.</li>
+    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclienthandler.servercertificatecustomvalidationcallback">HttpClientHandler.ServerCertificateCustomValidationCallback</a>.</li>
+    <li>OWASP: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html">Transport Layer Security Cheat Sheet</a>.</li>
+    <li>CWE-295: <a href="https://cwe.mitre.org/data/definitions/295.html">Improper Certificate Validation</a>.</li>
+  </references>
+</qhelp>

@@ -1,0 +1,2 @@
+query: queries/security/cwe-295/DisabledCertificateValidation.ql
+postprocess: utils/test/InlineExpectationsTestQuery.ql
