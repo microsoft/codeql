@@ -1,0 +1,85 @@
+#select
+| HttpTrigger/run.ps1:11:64:11:84 | [...]... | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:11:64:11:84 | [...]... | The Azure endpoint used by this azure.security.keyvault.secrets.secretclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:12:58:12:81 | (...) | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:12:58:12:81 | (...) | The Azure endpoint used by this azure.security.keyvault.keys.keyclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:13:72:13:124 | Call to new | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:13:72:13:124 | Call to new | The Azure endpoint used by this azure.security.keyvault.certificates.certificateclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:16:61:16:112 | [...]... | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:16:61:16:112 | [...]... | The Azure endpoint used by this azure.storage.blobs.blobserviceclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:17:41:17:47 | target | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:17:41:17:47 | target | The Azure endpoint used by this blobcontainerclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:18:75:18:81 | target | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:18:75:18:81 | target | The Azure endpoint used by this azure.storage.blobs.blobclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:19:50:19:56 | target | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:19:50:19:56 | target | The Azure endpoint used by this azure.storage.queues.queueclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:20:56:20:62 | target | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:20:56:20:62 | target | The Azure endpoint used by this azure.storage.files.shares.shareclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:21:54:21:60 | target | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:21:54:21:60 | target | The Azure endpoint used by this azure.data.tables.tableserviceclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:24:66:24:72 | target | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:24:66:24:72 | target | The Azure endpoint used by this azure.messaging.servicebus.servicebusclient constructor depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:35:49:35:56 | account | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:35:49:35:56 | account | The Azure endpoint used by this call to new-azstoragecontext depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:36:44:36:50 | target | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:36:44:36:50 | target | The Azure endpoint used by this call to new-azstoragecontext depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:37:30:37:37 | account | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:37:30:37:37 | account | The Azure endpoint used by this call to new-azstoragecontext depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:38:33:38:40 | account | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:38:33:38:40 | account | The Azure endpoint used by this call to get-azkeyvaultsecret depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:39:33:39:40 | account | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:39:33:39:40 | account | The Azure endpoint used by this call to set-azkeyvaultsecret depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:40:26:40:32 | target | HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:40:26:40:32 | target | The Azure endpoint used by this call to invoke-azrestmethod depends on a $@. | HttpTrigger/run.ps1:3:7:3:14 | request | Azure Functions HTTP request |
+edges
+| HttpTrigger/run.ps1:3:7:3:14 | request | HttpTrigger/run.ps1:5:13:5:20 | Request | provenance |  |
+| HttpTrigger/run.ps1:5:1:5:9 | vaultUri | HttpTrigger/run.ps1:11:64:11:84 | [...]... | provenance |  |
+| HttpTrigger/run.ps1:5:1:5:9 | vaultUri | HttpTrigger/run.ps1:12:59:12:67 | vaultUri | provenance |  |
+| HttpTrigger/run.ps1:5:13:5:20 | Request | HttpTrigger/run.ps1:5:13:5:26 | query | provenance | Config |
+| HttpTrigger/run.ps1:5:13:5:20 | Request | HttpTrigger/run.ps1:6:12:6:19 | Request | provenance |  |
+| HttpTrigger/run.ps1:5:13:5:26 | query | HttpTrigger/run.ps1:5:13:5:35 | vaulturi | provenance | Config |
+| HttpTrigger/run.ps1:5:13:5:35 | vaulturi | HttpTrigger/run.ps1:5:1:5:9 | vaultUri | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:8 | account | HttpTrigger/run.ps1:13:90:13:123 | https://$account.vault.azure.net | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:8 | account | HttpTrigger/run.ps1:16:73:16:112 | https://$account.blob.core.windows.net | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:8 | account | HttpTrigger/run.ps1:35:49:35:56 | account | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:8 | account | HttpTrigger/run.ps1:37:30:37:37 | account | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:8 | account | HttpTrigger/run.ps1:38:33:38:40 | account | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:8 | account | HttpTrigger/run.ps1:39:33:39:40 | account | provenance |  |
+| HttpTrigger/run.ps1:6:12:6:19 | Request | HttpTrigger/run.ps1:6:12:6:25 | query | provenance | Config |
+| HttpTrigger/run.ps1:6:12:6:19 | Request | HttpTrigger/run.ps1:7:11:7:18 | Request | provenance |  |
+| HttpTrigger/run.ps1:6:12:6:25 | query | HttpTrigger/run.ps1:6:12:6:33 | account | provenance | Config |
+| HttpTrigger/run.ps1:6:12:6:33 | account | HttpTrigger/run.ps1:6:1:6:8 | account | provenance |  |
+| HttpTrigger/run.ps1:7:1:7:7 | target | HttpTrigger/run.ps1:17:41:17:47 | target | provenance |  |
+| HttpTrigger/run.ps1:7:1:7:7 | target | HttpTrigger/run.ps1:18:75:18:81 | target | provenance |  |
+| HttpTrigger/run.ps1:7:1:7:7 | target | HttpTrigger/run.ps1:19:50:19:56 | target | provenance |  |
+| HttpTrigger/run.ps1:7:1:7:7 | target | HttpTrigger/run.ps1:20:56:20:62 | target | provenance |  |
+| HttpTrigger/run.ps1:7:1:7:7 | target | HttpTrigger/run.ps1:21:54:21:60 | target | provenance |  |
+| HttpTrigger/run.ps1:7:1:7:7 | target | HttpTrigger/run.ps1:24:66:24:72 | target | provenance |  |
+| HttpTrigger/run.ps1:7:1:7:7 | target | HttpTrigger/run.ps1:36:44:36:50 | target | provenance |  |
+| HttpTrigger/run.ps1:7:1:7:7 | target | HttpTrigger/run.ps1:40:26:40:32 | target | provenance |  |
+| HttpTrigger/run.ps1:7:11:7:18 | Request | HttpTrigger/run.ps1:7:11:7:23 | body | provenance | Config |
+| HttpTrigger/run.ps1:7:11:7:23 | body | HttpTrigger/run.ps1:7:11:7:30 | target | provenance | Config |
+| HttpTrigger/run.ps1:7:11:7:30 | target | HttpTrigger/run.ps1:7:1:7:7 | target | provenance |  |
+| HttpTrigger/run.ps1:12:59:12:67 | vaultUri | HttpTrigger/run.ps1:12:59:12:80 | ...,... [element 0] | provenance |  |
+| HttpTrigger/run.ps1:12:59:12:80 | ...,... [element 0] | HttpTrigger/run.ps1:12:58:12:81 | (...) | provenance |  |
+| HttpTrigger/run.ps1:13:90:13:123 | https://$account.vault.azure.net | HttpTrigger/run.ps1:13:72:13:124 | Call to new | provenance | Config |
+| HttpTrigger/run.ps1:16:73:16:112 | https://$account.blob.core.windows.net | HttpTrigger/run.ps1:16:61:16:112 | [...]... | provenance |  |
+nodes
+| HttpTrigger/run.ps1:3:7:3:14 | request | semmle.label | request |
+| HttpTrigger/run.ps1:5:1:5:9 | vaultUri | semmle.label | vaultUri |
+| HttpTrigger/run.ps1:5:13:5:20 | Request | semmle.label | Request |
+| HttpTrigger/run.ps1:5:13:5:26 | query | semmle.label | query |
+| HttpTrigger/run.ps1:5:13:5:35 | vaulturi | semmle.label | vaulturi |
+| HttpTrigger/run.ps1:6:1:6:8 | account | semmle.label | account |
+| HttpTrigger/run.ps1:6:12:6:19 | Request | semmle.label | Request |
+| HttpTrigger/run.ps1:6:12:6:25 | query | semmle.label | query |
+| HttpTrigger/run.ps1:6:12:6:33 | account | semmle.label | account |
+| HttpTrigger/run.ps1:7:1:7:7 | target | semmle.label | target |
+| HttpTrigger/run.ps1:7:11:7:18 | Request | semmle.label | Request |
+| HttpTrigger/run.ps1:7:11:7:23 | body | semmle.label | body |
+| HttpTrigger/run.ps1:7:11:7:30 | target | semmle.label | target |
+| HttpTrigger/run.ps1:11:64:11:84 | [...]... | semmle.label | [...]... |
+| HttpTrigger/run.ps1:12:58:12:81 | (...) | semmle.label | (...) |
+| HttpTrigger/run.ps1:12:59:12:67 | vaultUri | semmle.label | vaultUri |
+| HttpTrigger/run.ps1:12:59:12:80 | ...,... [element 0] | semmle.label | ...,... [element 0] |
+| HttpTrigger/run.ps1:13:72:13:124 | Call to new | semmle.label | Call to new |
+| HttpTrigger/run.ps1:13:90:13:123 | https://$account.vault.azure.net | semmle.label | https://$account.vault.azure.net |
+| HttpTrigger/run.ps1:16:61:16:112 | [...]... | semmle.label | [...]... |
+| HttpTrigger/run.ps1:16:73:16:112 | https://$account.blob.core.windows.net | semmle.label | https://$account.blob.core.windows.net |
+| HttpTrigger/run.ps1:17:41:17:47 | target | semmle.label | target |
+| HttpTrigger/run.ps1:18:75:18:81 | target | semmle.label | target |
+| HttpTrigger/run.ps1:19:50:19:56 | target | semmle.label | target |
+| HttpTrigger/run.ps1:20:56:20:62 | target | semmle.label | target |
+| HttpTrigger/run.ps1:21:54:21:60 | target | semmle.label | target |
+| HttpTrigger/run.ps1:24:66:24:72 | target | semmle.label | target |
+| HttpTrigger/run.ps1:35:49:35:56 | account | semmle.label | account |
+| HttpTrigger/run.ps1:36:44:36:50 | target | semmle.label | target |
+| HttpTrigger/run.ps1:37:30:37:37 | account | semmle.label | account |
+| HttpTrigger/run.ps1:38:33:38:40 | account | semmle.label | account |
+| HttpTrigger/run.ps1:39:33:39:40 | account | semmle.label | account |
+| HttpTrigger/run.ps1:40:26:40:32 | target | semmle.label | target |
+subpaths

@@ -1,0 +1,37 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Azure SDK clients send authenticated requests to the endpoint they are constructed with.
+      If user input controls that endpoint, an attacker can point the client at a Key Vault,
+      storage account or other service they control, capturing the access token sent by the
+      client or returning forged data, or make the script access resources it should not.
+    </p>
+    <p>
+      This query reports remote input that flows to the endpoint argument of an Azure SDK
+      client constructor (for example <code>Azure.Security.KeyVault.Secrets.SecretClient</code>,
+      <code>Azure.Storage.Blobs.BlobServiceClient</code>, <code>Azure.Storage.Queues.QueueClient</code>
+      or <code>Azure.Data.Tables.TableClient</code>), or to endpoint-like parameters of Az
+      cmdlets such as <code>New-AzStorageContext</code>, <code>Get-AzKeyVaultSecret -VaultName</code>
+      and <code>Invoke-AzRestMethod -Uri</code>.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Use a fixed, configured endpoint for Azure clients. If the resource must be chosen at run
+      time, map user input to a known set of resource names, or validate it against an
+      allow-list, instead of using it as the endpoint directly.
+    </p>
+  </recommendation>
+  <example>
+    <p>In the following example, the Key Vault URI is taken from the HTTP request:</p>
+    <sample src="examples/AzureSdkRequestForgeryBad.ps1" />
+    <p>The following example uses a configured endpoint:</p>
+    <sample src="examples/AzureSdkRequestForgeryGood.ps1" />
+  </example>
+  <references>
+    <li>OWASP: <a href="https://owasp.org/www-community/attacks/Server_Side_Request_Forgery">Server Side Request Forgery</a>.</li>
+    <li>OWASP: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html">Server-Side Request Forgery Prevention Cheat Sheet</a>.</li>
+    <li>CWE-918: <a href="https://cwe.mitre.org/data/definitions/918.html">Server-Side Request Forgery (SSRF)</a>.</li>    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/dotnet/api/overview/azure/security.keyvault.secrets-readme">Azure Key Vault secret client library for .NET</a>.</li>
+  </references>
+</qhelp>

@@ -1,0 +1,40 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Server-side request forgery (SSRF) is especially severe when the forged request carries
+      credentials. If user input controls the URL of a request that also sends an
+      <code>Authorization</code> header, a bearer token, explicit credentials or the default
+      credentials of the process, an attacker can redirect the request to a host they control
+      and capture the credentials, or use them against internal services.
+    </p>
+    <p>
+      This query reports remote input that flows to the URL of a request made with
+      <code>Invoke-WebRequest</code> or <code>Invoke-RestMethod</code> using
+      <code>-Headers</code> with an <code>Authorization</code> key, <code>-Token</code>,
+      <code>-Credential</code>, <code>-Authentication</code> or
+      <code>-UseDefaultCredentials</code>, or made with an <code>HttpClient</code>,
+      <code>WebClient</code>, <code>WebRequest</code> or <code>HttpRequestMessage</code> on which
+      an <code>Authorization</code> header, <code>Credentials</code> or
+      <code>UseDefaultCredentials</code> is set.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Never send credentials to a URL derived from user input. Keep the host of authenticated
+      requests fixed, or validate the complete URL against an allow-list of trusted hosts
+      before attaching credentials.
+    </p>
+  </recommendation>
+  <example>
+    <p>In the following example, a bearer token is sent to a URL taken from the HTTP request:</p>
+    <sample src="examples/RequestForgeryWithAuthorizationHeaderBad.ps1" />
+    <p>The following example sends the token only to a fixed host:</p>
+    <sample src="examples/RequestForgeryWithAuthorizationHeaderGood.ps1" />
+  </example>
+  <references>
+    <li>OWASP: <a href="https://owasp.org/www-community/attacks/Server_Side_Request_Forgery">Server Side Request Forgery</a>.</li>
+    <li>OWASP: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html">Server-Side Request Forgery Prevention Cheat Sheet</a>.</li>
+    <li>CWE-918: <a href="https://cwe.mitre.org/data/definitions/918.html">Server-Side Request Forgery (SSRF)</a>.</li>    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod">Invoke-RestMethod</a>.</li>
+  </references>
+</qhelp>

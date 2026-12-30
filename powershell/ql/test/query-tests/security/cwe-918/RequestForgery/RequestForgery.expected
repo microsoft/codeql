@@ -1,0 +1,130 @@
+#select
+| HttpTrigger/run.ps1:11:24:11:30 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:11:24:11:30 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:12:19:12:25 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:12:19:12:25 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:13:24:13:40 | callbackurl | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:13:24:13:40 | callbackurl | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:14:5:14:15 | fromHeader | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:14:5:14:15 | fromHeader | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:15:10:15:33 | endpoint | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:15:10:15:33 | endpoint | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:16:24:16:51 | https://$target/api/values | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:16:24:16:51 | https://$target/api/values | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:17:24:17:53 | (...) | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:17:24:17:53 | (...) | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:18:24:18:37 | Call to trim | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:18:24:18:37 | Call to trim | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:19:24:19:51 | (...) | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:19:24:19:51 | (...) | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:20:24:20:37 | (...) | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:20:24:20:37 | (...) | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:23:40:23:46 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:23:40:23:46 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:24:49:24:57 | $target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:24:49:24:57 | $target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:25:30:25:36 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:25:30:25:36 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:29:24:29:30 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:29:24:29:30 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:30:18:30:24 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:30:18:30:24 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:31:19:31:25 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:31:19:31:25 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:33:24:33:35 | [...]... | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:33:24:33:35 | [...]... | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:35:22:35:28 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:35:22:35:28 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:38:85:38:91 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:38:85:38:91 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:39:54:39:97 | (...) | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:39:54:39:97 | (...) | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:41:20:41:26 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:41:20:41:26 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:45:20:45:26 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:45:20:45:26 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:46:18:46:24 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:46:18:46:24 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:47:41:47:47 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:47:41:47:47 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:48:18:48:24 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:48:18:48:24 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:49:14:49:20 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:49:14:49:20 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| HttpTrigger/run.ps1:50:19:50:25 | target | HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:50:19:50:25 | target | The URL of this request depends on a $@. | HttpTrigger/run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| test.ps1:16:28:16:44 | target | test.ps1:15:11:15:77 | ctx | test.ps1:16:28:16:44 | target | The URL of this request depends on a $@. | test.ps1:15:11:15:77 | ctx | Azure Functions HTTP request |
+edges
+| HttpTrigger/run.ps1:4:7:4:14 | request | HttpTrigger/run.ps1:6:11:6:18 | Request | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:7 | target | HttpTrigger/run.ps1:11:24:11:30 | target | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:7 | target | HttpTrigger/run.ps1:12:19:12:25 | target | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:7 | target | HttpTrigger/run.ps1:16:24:16:51 | https://$target/api/values | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:7 | target | HttpTrigger/run.ps1:17:24:17:53 | (...) | provenance |  |
+| HttpTrigger/run.ps1:6:1:6:7 | target | HttpTrigger/run.ps1:18:24:18:30 | target | provenance |  |
+| HttpTrigger/run.ps1:6:11:6:18 | Request | HttpTrigger/run.ps1:6:11:6:24 | query | provenance | Config |
+| HttpTrigger/run.ps1:6:11:6:18 | Request | HttpTrigger/run.ps1:7:9:7:16 | Request | provenance |  |
+| HttpTrigger/run.ps1:6:11:6:24 | query | HttpTrigger/run.ps1:6:11:6:28 | url | provenance | Config |
+| HttpTrigger/run.ps1:6:11:6:28 | url | HttpTrigger/run.ps1:6:1:6:7 | target | provenance |  |
+| HttpTrigger/run.ps1:7:1:7:5 | body | HttpTrigger/run.ps1:13:24:13:28 | body | provenance |  |
+| HttpTrigger/run.ps1:7:9:7:16 | Request | HttpTrigger/run.ps1:7:9:7:21 | body | provenance | Config |
+| HttpTrigger/run.ps1:7:9:7:16 | Request | HttpTrigger/run.ps1:8:15:8:22 | Request | provenance |  |
+| HttpTrigger/run.ps1:7:9:7:21 | body | HttpTrigger/run.ps1:7:1:7:5 | body | provenance |  |
+| HttpTrigger/run.ps1:8:1:8:11 | fromHeader | HttpTrigger/run.ps1:14:5:14:15 | fromHeader | provenance |  |
+| HttpTrigger/run.ps1:8:15:8:22 | Request | HttpTrigger/run.ps1:8:15:8:30 | headers | provenance | Config |
+| HttpTrigger/run.ps1:8:15:8:22 | Request | HttpTrigger/run.ps1:15:10:15:17 | Request | provenance |  |
+| HttpTrigger/run.ps1:8:15:8:30 | headers | HttpTrigger/run.ps1:8:1:8:11 | fromHeader | provenance |  |
+| HttpTrigger/run.ps1:13:24:13:28 | body | HttpTrigger/run.ps1:13:24:13:40 | callbackurl | provenance | Config |
+| HttpTrigger/run.ps1:15:10:15:17 | Request | HttpTrigger/run.ps1:15:10:15:24 | params | provenance | Config |
+| HttpTrigger/run.ps1:15:10:15:24 | params | HttpTrigger/run.ps1:15:10:15:33 | endpoint | provenance | Config |
+| HttpTrigger/run.ps1:18:24:18:30 | target | HttpTrigger/run.ps1:18:24:18:37 | Call to trim | provenance | Config |
+| HttpTrigger/run.ps1:18:24:18:30 | target | HttpTrigger/run.ps1:19:43:19:49 | target | provenance |  |
+| HttpTrigger/run.ps1:19:25:19:50 | Call to new | HttpTrigger/run.ps1:19:24:19:51 | (...) | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:19:25:19:50 | Call to new | provenance | Config |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:20:24:20:37 | (...) | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:23:40:23:46 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:24:49:24:57 | $target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:25:30:25:36 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:29:24:29:30 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:30:18:30:24 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:31:19:31:25 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:33:24:33:35 | [...]... | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:35:22:35:28 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:38:85:38:91 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:39:90:39:96 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:41:20:41:26 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:45:20:45:26 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:46:18:46:24 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:47:41:47:47 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:48:18:48:24 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:49:14:49:20 | target | provenance |  |
+| HttpTrigger/run.ps1:19:43:19:49 | target | HttpTrigger/run.ps1:50:19:50:25 | target | provenance |  |
+| HttpTrigger/run.ps1:39:55:39:96 | ...,... [element 1] | HttpTrigger/run.ps1:39:54:39:97 | (...) | provenance |  |
+| HttpTrigger/run.ps1:39:90:39:96 | target | HttpTrigger/run.ps1:39:55:39:96 | ...,... [element 1] | provenance |  |
+| test.ps1:15:11:15:77 | ctx | test.ps1:16:28:16:31 | Ctx | provenance |  |
+| test.ps1:16:28:16:31 | Ctx | test.ps1:16:28:16:37 | query | provenance | Config |
+| test.ps1:16:28:16:37 | query | test.ps1:16:28:16:44 | target | provenance | Config |
+nodes
+| HttpTrigger/run.ps1:4:7:4:14 | request | semmle.label | request |
+| HttpTrigger/run.ps1:6:1:6:7 | target | semmle.label | target |
+| HttpTrigger/run.ps1:6:11:6:18 | Request | semmle.label | Request |
+| HttpTrigger/run.ps1:6:11:6:24 | query | semmle.label | query |
+| HttpTrigger/run.ps1:6:11:6:28 | url | semmle.label | url |
+| HttpTrigger/run.ps1:7:1:7:5 | body | semmle.label | body |
+| HttpTrigger/run.ps1:7:9:7:16 | Request | semmle.label | Request |
+| HttpTrigger/run.ps1:7:9:7:21 | body | semmle.label | body |
+| HttpTrigger/run.ps1:8:1:8:11 | fromHeader | semmle.label | fromHeader |
+| HttpTrigger/run.ps1:8:15:8:22 | Request | semmle.label | Request |
+| HttpTrigger/run.ps1:8:15:8:30 | headers | semmle.label | headers |
+| HttpTrigger/run.ps1:11:24:11:30 | target | semmle.label | target |
+| HttpTrigger/run.ps1:12:19:12:25 | target | semmle.label | target |
+| HttpTrigger/run.ps1:13:24:13:28 | body | semmle.label | body |
+| HttpTrigger/run.ps1:13:24:13:40 | callbackurl | semmle.label | callbackurl |
+| HttpTrigger/run.ps1:14:5:14:15 | fromHeader | semmle.label | fromHeader |
+| HttpTrigger/run.ps1:15:10:15:17 | Request | semmle.label | Request |
+| HttpTrigger/run.ps1:15:10:15:24 | params | semmle.label | params |
+| HttpTrigger/run.ps1:15:10:15:33 | endpoint | semmle.label | endpoint |
+| HttpTrigger/run.ps1:16:24:16:51 | https://$target/api/values | semmle.label | https://$target/api/values |
+| HttpTrigger/run.ps1:17:24:17:53 | (...) | semmle.label | (...) |
+| HttpTrigger/run.ps1:18:24:18:30 | target | semmle.label | target |
+| HttpTrigger/run.ps1:18:24:18:37 | Call to trim | semmle.label | Call to trim |
+| HttpTrigger/run.ps1:19:24:19:51 | (...) | semmle.label | (...) |
+| HttpTrigger/run.ps1:19:25:19:50 | Call to new | semmle.label | Call to new |
+| HttpTrigger/run.ps1:19:43:19:49 | target | semmle.label | target |
+| HttpTrigger/run.ps1:20:24:20:37 | (...) | semmle.label | (...) |
+| HttpTrigger/run.ps1:23:40:23:46 | target | semmle.label | target |
+| HttpTrigger/run.ps1:24:49:24:57 | $target | semmle.label | $target |
+| HttpTrigger/run.ps1:25:30:25:36 | target | semmle.label | target |
+| HttpTrigger/run.ps1:29:24:29:30 | target | semmle.label | target |
+| HttpTrigger/run.ps1:30:18:30:24 | target | semmle.label | target |
+| HttpTrigger/run.ps1:31:19:31:25 | target | semmle.label | target |
+| HttpTrigger/run.ps1:33:24:33:35 | [...]... | semmle.label | [...]... |
+| HttpTrigger/run.ps1:35:22:35:28 | target | semmle.label | target |
+| HttpTrigger/run.ps1:38:85:38:91 | target | semmle.label | target |
+| HttpTrigger/run.ps1:39:54:39:97 | (...) | semmle.label | (...) |
+| HttpTrigger/run.ps1:39:55:39:96 | ...,... [element 1] | semmle.label | ...,... [element 1] |
+| HttpTrigger/run.ps1:39:90:39:96 | target | semmle.label | target |
+| HttpTrigger/run.ps1:41:20:41:26 | target | semmle.label | target |
+| HttpTrigger/run.ps1:45:20:45:26 | target | semmle.label | target |
+| HttpTrigger/run.ps1:46:18:46:24 | target | semmle.label | target |
+| HttpTrigger/run.ps1:47:41:47:47 | target | semmle.label | target |
+| HttpTrigger/run.ps1:48:18:48:24 | target | semmle.label | target |
+| HttpTrigger/run.ps1:49:14:49:20 | target | semmle.label | target |
+| HttpTrigger/run.ps1:50:19:50:25 | target | semmle.label | target |
+| test.ps1:15:11:15:77 | ctx | semmle.label | ctx |
+| test.ps1:16:28:16:31 | Ctx | semmle.label | Ctx |
+| test.ps1:16:28:16:37 | query | semmle.label | query |
+| test.ps1:16:28:16:44 | target | semmle.label | target |
+subpaths

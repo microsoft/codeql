@@ -1,0 +1,37 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Directly incorporating user input into the URL of an outgoing HTTP request can make the
+      script vulnerable to server-side request forgery (SSRF). An attacker who controls the
+      URL can make the server send requests to arbitrary hosts, including internal services
+      and cloud metadata endpoints that are not reachable from outside, and may be able to
+      read the responses.
+    </p>
+    <p>
+      This query reports remote input, such as the request object of an Azure Functions HTTP
+      trigger, that flows to the address of a request made with <code>Invoke-WebRequest</code>,
+      <code>Invoke-RestMethod</code>, <code>System.Net.WebRequest</code>,
+      <code>System.Net.WebClient</code>, <code>System.Net.Http.HttpClient</code> or
+      <code>System.Net.Http.HttpRequestMessage</code>.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Do not let users choose the host or scheme of an outgoing request. Keep the base URL
+      fixed and only use user input for validated path segments or query parameters, or check
+      the complete URL against an allow-list of known hosts before sending the request.
+    </p>
+  </recommendation>
+  <example>
+    <p>In the following example, the target URL is taken directly from the HTTP request:</p>
+    <sample src="examples/RequestForgeryBad.ps1" />
+    <p>The following example fixes the host and only uses an allow-listed value from the request:</p>
+    <sample src="examples/RequestForgeryGood.ps1" />
+  </example>
+  <references>
+    <li>OWASP: <a href="https://owasp.org/www-community/attacks/Server_Side_Request_Forgery">Server Side Request Forgery</a>.</li>
+    <li>OWASP: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html">Server-Side Request Forgery Prevention Cheat Sheet</a>.</li>
+    <li>CWE-918: <a href="https://cwe.mitre.org/data/definitions/918.html">Server-Side Request Forgery (SSRF)</a>.</li>    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-webrequest">Invoke-WebRequest</a>.</li>
+  </references>
+</qhelp>
