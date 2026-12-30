@@ -1,0 +1,120 @@
+#select
+| test.ps1:6:19:6:23 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:6:19:6:23 | name | This path is used by a file system write operation (call to set-content) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:7:13:7:17 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:7:13:7:17 | name | This path is used by a file system write operation (call to add-content) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:8:28:8:32 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:8:28:8:32 | name | This path is used by a file system write operation (call to out-file) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:9:34:9:38 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:9:34:9:38 | name | This path is used by a file system write operation (call to set-content) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:10:37:10:41 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:10:37:10:41 | name | This path is used by a file system write operation (call to export-csv) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:11:31:11:35 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:11:31:11:35 | name | This path is used by a file system write operation (call to new-item) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:12:32:12:36 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:12:32:12:36 | name | This path is used by a file system write operation (call to file.writealltext) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:13:26:13:30 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:13:26:13:30 | name | This path is used by a file system write operation (call to file.appendalltext) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:14:33:14:62 | (...) | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:14:33:14:62 | (...) | This path is used by a file system write operation (call to file.writeallbytes) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:15:45:15:49 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:15:45:15:49 | name | This path is used by a file system write operation (construction of io.streamwriter) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:17:39:17:43 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:17:39:17:43 | name | This path is used by a file system write operation (call to file.openwrite) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:19:35:19:39 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:19:35:19:39 | name | This path is used by a file system write operation (construction of io.filestream) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:23:19:23:23 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:23:19:23:23 | name | This path is used by a file system write operation (call to remove-item) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:24:4:24:8 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:24:4:24:8 | name | This path is used by a file system write operation (call to remove-item) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:25:49:25:53 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:25:49:25:53 | name | This path is used by a file system write operation (call to copy-item) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:26:17:26:21 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:26:17:26:21 | name | This path is used by a file system write operation (call to move-item) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:27:36:27:40 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:27:36:27:40 | name | This path is used by a file system write operation (call to new-item) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:28:60:28:64 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:28:60:28:64 | name | This path is used by a file system write operation (call to invoke-webrequest) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:29:61:29:65 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:29:61:29:65 | name | This path is used by a file system write operation (call to expand-archive) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:30:26:30:30 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:30:26:30:30 | name | This path is used by a file system write operation (call to file.delete) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:31:44:31:48 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:31:44:31:48 | name | This path is used by a file system write operation (call to file.move) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:32:40:32:44 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:32:40:32:44 | name | This path is used by a file system write operation (call to directory.createdirectory) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:33:31:33:35 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:33:31:33:35 | name | This path is used by a file system write operation (call to directory.delete) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:34:39:34:43 | name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:34:39:34:43 | name | This path is used by a file system write operation (construction of io.fileinfo) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:58:19:58:36 | C:\\uploads\\$name | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:58:19:58:36 | C:\\uploads\\$name | This path is used by a file system write operation (call to set-content) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:59:19:59:41 | (...) | test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:59:19:59:41 | (...) | This path is used by a file system write operation (call to set-content) and depends on a $@. | test.ps1:1:12:1:66 | Call to invoke-restmethod | remote flow source |
+| test.ps1:72:23:72:32 | name | test.ps1:70:10:70:63 | Call to invoke-restmethod | test.ps1:72:23:72:32 | name | This path is used by a file system write operation (call to set-content) and depends on a $@. | test.ps1:70:10:70:63 | Call to invoke-restmethod | remote flow source |
+edges
+| test.ps1:1:1:1:8 | request | test.ps1:2:9:2:16 | request | provenance |  |
+| test.ps1:1:12:1:66 | Call to invoke-restmethod | test.ps1:1:1:1:8 | request | provenance | Src:MaD:7  |
+| test.ps1:2:1:2:5 | name | test.ps1:6:19:6:23 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:7:13:7:17 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:8:28:8:32 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:9:34:9:38 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:10:37:10:41 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:11:31:11:35 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:12:32:12:36 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:13:26:13:30 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:14:57:14:61 | name | provenance |  |
+| test.ps1:2:9:2:16 | request | test.ps1:2:9:2:25 | filename | provenance | Config |
+| test.ps1:2:9:2:25 | filename | test.ps1:2:1:2:5 | name | provenance |  |
+| test.ps1:14:34:14:61 | Call to join-path | test.ps1:14:33:14:62 | (...) | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:14:34:14:61 | Call to join-path | provenance | Config |
+| test.ps1:14:57:14:61 | name | test.ps1:14:34:14:61 | Call to join-path | provenance | MaD:37 |
+| test.ps1:14:57:14:61 | name | test.ps1:15:45:15:49 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:17:39:17:43 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:19:35:19:39 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:23:19:23:23 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:24:4:24:8 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:25:49:25:53 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:26:17:26:21 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:27:36:27:40 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:28:60:28:64 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:29:61:29:65 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:30:26:30:30 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:31:44:31:48 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:32:40:32:44 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:33:31:33:35 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:34:39:34:43 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:38:19:38:23 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:39:32:39:36 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:40:32:40:36 | name | provenance |  |
+| test.ps1:14:57:14:61 | name | test.ps1:53:30:53:34 | name | provenance |  |
+| test.ps1:53:30:53:34 | name | test.ps1:54:46:54:50 | name | provenance |  |
+| test.ps1:54:46:54:50 | name | test.ps1:58:19:58:36 | C:\\uploads\\$name | provenance |  |
+| test.ps1:54:46:54:50 | name | test.ps1:59:19:59:41 | (...) | provenance |  |
+| test.ps1:70:1:70:6 | items | test.ps1:71:19:71:24 | items | provenance |  |
+| test.ps1:70:10:70:63 | Call to invoke-restmethod | test.ps1:70:1:70:6 | items | provenance | Src:MaD:7  |
+| test.ps1:71:10:71:14 | item | test.ps1:72:23:72:27 | item | provenance |  |
+| test.ps1:71:19:71:24 | items | test.ps1:71:19:71:30 | files | provenance | Config |
+| test.ps1:71:19:71:30 | files | test.ps1:71:10:71:14 | item | provenance | Config |
+| test.ps1:72:23:72:27 | item | test.ps1:72:23:72:32 | name | provenance | Config |
+nodes
+| test.ps1:1:1:1:8 | request | semmle.label | request |
+| test.ps1:1:12:1:66 | Call to invoke-restmethod | semmle.label | Call to invoke-restmethod |
+| test.ps1:2:1:2:5 | name | semmle.label | name |
+| test.ps1:2:9:2:16 | request | semmle.label | request |
+| test.ps1:2:9:2:25 | filename | semmle.label | filename |
+| test.ps1:6:19:6:23 | name | semmle.label | name |
+| test.ps1:7:13:7:17 | name | semmle.label | name |
+| test.ps1:8:28:8:32 | name | semmle.label | name |
+| test.ps1:9:34:9:38 | name | semmle.label | name |
+| test.ps1:10:37:10:41 | name | semmle.label | name |
+| test.ps1:11:31:11:35 | name | semmle.label | name |
+| test.ps1:12:32:12:36 | name | semmle.label | name |
+| test.ps1:13:26:13:30 | name | semmle.label | name |
+| test.ps1:14:33:14:62 | (...) | semmle.label | (...) |
+| test.ps1:14:34:14:61 | Call to join-path | semmle.label | Call to join-path |
+| test.ps1:14:57:14:61 | name | semmle.label | name |
+| test.ps1:15:45:15:49 | name | semmle.label | name |
+| test.ps1:17:39:17:43 | name | semmle.label | name |
+| test.ps1:19:35:19:39 | name | semmle.label | name |
+| test.ps1:23:19:23:23 | name | semmle.label | name |
+| test.ps1:24:4:24:8 | name | semmle.label | name |
+| test.ps1:25:49:25:53 | name | semmle.label | name |
+| test.ps1:26:17:26:21 | name | semmle.label | name |
+| test.ps1:27:36:27:40 | name | semmle.label | name |
+| test.ps1:28:60:28:64 | name | semmle.label | name |
+| test.ps1:29:61:29:65 | name | semmle.label | name |
+| test.ps1:30:26:30:30 | name | semmle.label | name |
+| test.ps1:31:44:31:48 | name | semmle.label | name |
+| test.ps1:32:40:32:44 | name | semmle.label | name |
+| test.ps1:33:31:33:35 | name | semmle.label | name |
+| test.ps1:34:39:34:43 | name | semmle.label | name |
+| test.ps1:38:19:38:23 | name | semmle.label | name |
+| test.ps1:39:32:39:36 | name | semmle.label | name |
+| test.ps1:40:32:40:36 | name | semmle.label | name |
+| test.ps1:53:30:53:34 | name | semmle.label | name |
+| test.ps1:54:46:54:50 | name | semmle.label | name |
+| test.ps1:58:19:58:36 | C:\\uploads\\$name | semmle.label | C:\\uploads\\$name |
+| test.ps1:59:19:59:41 | (...) | semmle.label | (...) |
+| test.ps1:70:1:70:6 | items | semmle.label | items |
+| test.ps1:70:10:70:63 | Call to invoke-restmethod | semmle.label | Call to invoke-restmethod |
+| test.ps1:71:10:71:14 | item | semmle.label | item |
+| test.ps1:71:19:71:24 | items | semmle.label | items |
+| test.ps1:71:19:71:30 | files | semmle.label | files |
+| test.ps1:72:23:72:27 | item | semmle.label | item |
+| test.ps1:72:23:72:32 | name | semmle.label | name |
+subpaths

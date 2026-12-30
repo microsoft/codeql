@@ -1,0 +1,56 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Writing to a file whose path is controlled by a remote user can allow the user to create,
+      overwrite or delete arbitrary files. If the content of the file is also controlled by the
+      user, this can lead to code execution, for example by overwriting a script or configuration
+      file that is later executed or loaded.
+    </p>
+    <p>
+      This query reports file system write operations, such as <code>Set-Content</code>,
+      <code>Out-File</code>, <code>Export-Csv</code>, <code>[System.IO.File]::WriteAllText</code> and
+      <code>System.IO.StreamWriter</code>, where both the path and the written content are
+      controlled by a remote source, such as data returned by <code>Invoke-RestMethod</code> or the
+      <code>$Request</code> object of an HTTP-triggered Azure Function. It also reports operations
+      that create, overwrite, move or delete a file without writing caller-supplied content, such as
+      <code>Remove-Item</code>, <code>Copy-Item -Destination</code>,
+      <code>Invoke-WebRequest -OutFile</code> and <code>[System.IO.Directory]::CreateDirectory</code>,
+      when their path is remotely controlled.
+    </p>
+    <p>
+      Paths where the remote value is followed by a constant suffix, such as a fixed file name or
+      extension, are not reported.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Do not let remote users choose the location of files that are written. If a file name must be
+      taken from user input, use <code>[System.IO.Path]::GetFileName</code> to remove any directory
+      components, resolve the final path with <code>[System.IO.Path]::GetFullPath</code>, and check
+      that it still starts with the expected directory before writing the file. Perform any
+      additional validation required by your use case, such as restricting the allowed file
+      extensions.
+    </p>
+  </recommendation>
+  <example>
+    <p>
+      In this example, the script downloads a bundle of files from a server and writes each file to
+      a path built from the name provided by the server. A malicious or compromised server can use a
+      file name such as <code>..\..\Windows\System32\WindowsPowerShell\v1.0\profile.ps1</code> to
+      overwrite arbitrary files.
+    </p>
+    <sample src="examples/RemoteFileWriteBad.ps1" />
+    <p>
+      The following version only uses the file name component of the provided name and checks that
+      the resolved path is inside the application directory:
+    </p>
+    <sample src="examples/RemoteFileWriteGood.ps1" />
+  </example>
+  <references>
+    <li>OWASP: <a href="https://owasp.org/www-community/attacks/Path_Traversal">Path Traversal</a>.</li>
+    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/dotnet/api/system.io.path.getfullpath">Path.GetFullPath Method</a>.</li>
+    <li>CWE-73: <a href="https://cwe.mitre.org/data/definitions/73.html">External Control of File Name or Path</a>.</li>
+    <li>CWE-434: <a href="https://cwe.mitre.org/data/definitions/434.html">Unrestricted Upload of File with Dangerous Type</a>.</li>
+  </references>
+</qhelp>

@@ -1,0 +1,2 @@
+query: queries/security/cwe-022/RemoteFileWrite.ql
+postprocess: utils/test/InlineExpectationsTestQuery.ql

@@ -1,0 +1,62 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Accessing files using paths constructed from user-controlled data can allow an attacker to
+      access unexpected resources. This can result in sensitive information being revealed or
+      deleted, or an attacker being able to influence behavior by modifying unexpected files.
+    </p>
+    <p>
+      This query reports remotely-controlled values, such as data returned by
+      <code>Invoke-RestMethod</code> or <code>Invoke-WebRequest</code>, or the
+      <code>$Request</code> object of an HTTP-triggered Azure Function, that are used as the path of
+      a file system operation. This includes cmdlets such as <code>Get-Content</code>,
+      <code>Set-Content</code>, <code>Out-File</code>, <code>Remove-Item</code>,
+      <code>Copy-Item</code> and <code>Export-Csv</code>, as well as .NET APIs such as
+      <code>[System.IO.File]::ReadAllText</code>, <code>[System.IO.Directory]::CreateDirectory</code>
+      and <code>System.IO.StreamWriter</code>.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Validate user input before using it to construct a file path, either using an off-the-shelf
+      library function or by performing custom validation.
+    </p>
+    <p>
+      Ideally, follow these rules:
+    </p>
+    <ul>
+      <li>Do not allow more than a single "." character.</li>
+      <li>Do not allow directory separators such as "/" or "\" (depending on the file system).</li>
+      <li>Do not rely on simply replacing problematic sequences such as "../". For example, after
+        applying this filter to ".../...//", the resulting string would still be "../".</li>
+      <li>Use an allowlist of known good patterns.</li>
+    </ul>
+    <p>
+      If only a file name is expected, use <code>[System.IO.Path]::GetFileName</code> or
+      <code>Split-Path -Leaf</code> to remove any directory components. Otherwise, resolve the path
+      with <code>[System.IO.Path]::GetFullPath</code> and check that the result starts with the
+      expected base directory before using it.
+    </p>
+  </recommendation>
+  <example>
+    <p>
+      In this example, an HTTP-triggered Azure Function reads a file whose name is taken from the
+      query string. An attacker can request a file name such as <code>..\..\secrets.json</code> to
+      read files outside the intended directory.
+    </p>
+    <sample src="examples/PathInjectionBad.ps1" />
+    <p>
+      The following version only uses the file name component of the user input, and checks that
+      the normalized path is inside the intended directory before reading the file:
+    </p>
+    <sample src="examples/PathInjectionGood.ps1" />
+  </example>
+  <references>
+    <li>OWASP: <a href="https://owasp.org/www-community/attacks/Path_Traversal">Path Traversal</a>.</li>
+    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/dotnet/api/system.io.path.getfullpath">Path.GetFullPath Method</a>.</li>
+    <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/dotnet/api/system.io.path.getfilename">Path.GetFileName Method</a>.</li>
+    <li>CWE-22: <a href="https://cwe.mitre.org/data/definitions/22.html">Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')</a>.</li>
+    <li>CWE-73: <a href="https://cwe.mitre.org/data/definitions/73.html">External Control of File Name or Path</a>.</li>
+  </references>
+</qhelp>

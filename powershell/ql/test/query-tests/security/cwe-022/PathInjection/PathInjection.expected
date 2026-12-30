@@ -1,0 +1,172 @@
+#select
+| run.ps1:7:30:7:61 | (...) | run.ps1:4:7:4:14 | request | run.ps1:7:30:7:61 | (...) | This path depends on a $@. | run.ps1:4:7:4:14 | request | Azure Functions HTTP request |
+| test.ps1:5:19:5:23 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:5:19:5:23 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:6:13:6:17 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:6:13:6:17 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:7:17:7:21 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:7:17:7:21 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:8:5:8:9 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:8:5:8:9 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:9:21:9:25 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:9:21:9:25 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:10:10:10:14 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:10:10:10:14 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:11:18:11:22 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:11:18:11:22 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:12:15:12:19 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:12:15:12:19 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:15:19:15:23 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:15:19:15:23 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:16:13:16:17 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:16:13:16:17 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:17:29:17:33 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:17:29:17:33 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:18:19:18:23 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:18:19:18:23 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:19:19:19:23 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:19:19:19:23 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:20:5:20:9 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:20:5:20:9 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:21:49:21:53 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:21:49:21:53 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:22:30:22:34 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:22:30:22:34 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:23:17:23:21 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:23:17:23:21 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:24:31:24:35 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:24:31:24:35 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:25:32:25:36 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:25:32:25:36 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:26:35:26:39 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:26:35:26:39 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:27:61:27:65 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:27:61:27:65 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:28:60:28:64 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:28:60:28:64 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:32:13:32:17 | full | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:32:13:32:17 | full | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:34:13:34:21 | combined | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:34:13:34:21 | combined | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:35:13:35:30 | C:\\uploads\\$name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:35:13:35:30 | C:\\uploads\\$name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:36:13:36:35 | (...) | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:36:13:36:35 | (...) | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:38:13:38:23 | normalized | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:38:13:38:23 | normalized | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:41:31:41:35 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:41:31:41:35 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:42:25:42:29 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:42:25:42:29 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:43:33:43:37 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:43:33:43:37 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:44:26:44:30 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:44:26:44:30 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:45:44:45:48 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:45:44:45:48 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:47:40:47:44 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:47:40:47:44 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:48:33:48:37 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:48:33:48:37 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:49:45:49:49 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:49:45:49:49 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:50:69:50:73 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:50:69:50:73 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:51:39:51:43 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:51:39:51:43 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:52:39:52:43 | name | test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:52:39:52:43 | name | This path depends on a $@. | test.ps1:1:13:1:65 | Call to invoke-restmethod | remote flow source |
+| test.ps1:57:19:57:36 | Call to trim | test.ps1:56:15:56:64 | Call to downloadstring | test.ps1:57:19:57:36 | Call to trim | This path depends on a $@. | test.ps1:56:15:56:64 | Call to downloadstring | remote flow source |
+edges
+| run.ps1:4:7:4:14 | request | run.ps1:6:9:6:16 | Request | provenance |  |
+| run.ps1:6:1:6:5 | file | run.ps1:7:56:7:60 | file | provenance |  |
+| run.ps1:6:9:6:16 | Request | run.ps1:6:9:6:22 | query | provenance | Config |
+| run.ps1:6:9:6:22 | query | run.ps1:6:9:6:27 | file | provenance | Config |
+| run.ps1:6:9:6:27 | file | run.ps1:6:1:6:5 | file | provenance |  |
+| run.ps1:7:31:7:60 | Call to join-path | run.ps1:7:30:7:61 | (...) | provenance |  |
+| run.ps1:7:56:7:60 | file | run.ps1:7:31:7:60 | Call to join-path | provenance | Config |
+| run.ps1:7:56:7:60 | file | run.ps1:7:31:7:60 | Call to join-path | provenance | MaD:37 |
+| test.ps1:1:1:1:9 | response | test.ps1:2:9:2:17 | response | provenance |  |
+| test.ps1:1:13:1:65 | Call to invoke-restmethod | test.ps1:1:1:1:9 | response | provenance | Src:MaD:7  |
+| test.ps1:2:1:2:5 | name | test.ps1:5:19:5:23 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:6:13:6:17 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:7:17:7:21 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:8:5:8:9 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:9:21:9:25 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:10:10:10:14 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:11:18:11:22 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:12:15:12:19 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:15:19:15:23 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:16:13:16:17 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:17:29:17:33 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:18:19:18:23 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:19:19:19:23 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:20:5:20:9 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:21:49:21:53 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:22:30:22:34 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:23:17:23:21 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:24:31:24:35 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:25:32:25:36 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:26:35:26:39 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:27:61:27:65 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:28:60:28:64 | name | provenance |  |
+| test.ps1:2:1:2:5 | name | test.ps1:31:32:31:36 | name | provenance |  |
+| test.ps1:2:9:2:17 | response | test.ps1:2:9:2:26 | filename | provenance | Config |
+| test.ps1:2:9:2:26 | filename | test.ps1:2:1:2:5 | name | provenance |  |
+| test.ps1:31:1:31:5 | full | test.ps1:32:13:32:17 | full | provenance |  |
+| test.ps1:31:9:31:36 | Call to join-path | test.ps1:31:1:31:5 | full | provenance |  |
+| test.ps1:31:32:31:36 | name | test.ps1:31:9:31:36 | Call to join-path | provenance | Config |
+| test.ps1:31:32:31:36 | name | test.ps1:31:9:31:36 | Call to join-path | provenance | MaD:37 |
+| test.ps1:31:32:31:36 | name | test.ps1:33:53:33:57 | name | provenance |  |
+| test.ps1:33:1:33:9 | combined | test.ps1:34:13:34:21 | combined | provenance |  |
+| test.ps1:33:1:33:9 | combined | test.ps1:37:45:37:53 | combined | provenance |  |
+| test.ps1:33:13:33:58 | Call to combine | test.ps1:33:1:33:9 | combined | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:33:13:33:58 | Call to combine | provenance | Config |
+| test.ps1:33:53:33:57 | name | test.ps1:35:13:35:30 | C:\\uploads\\$name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:36:13:36:35 | (...) | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:41:31:41:35 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:42:25:42:29 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:43:33:43:37 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:44:26:44:30 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:45:44:45:48 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:47:40:47:44 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:48:33:48:37 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:49:45:49:49 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:50:69:50:73 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:51:39:51:43 | name | provenance |  |
+| test.ps1:33:53:33:57 | name | test.ps1:52:39:52:43 | name | provenance |  |
+| test.ps1:37:1:37:11 | normalized | test.ps1:38:13:38:23 | normalized | provenance |  |
+| test.ps1:37:15:37:54 | Call to getfullpath | test.ps1:37:1:37:11 | normalized | provenance |  |
+| test.ps1:37:45:37:53 | combined | test.ps1:37:15:37:54 | Call to getfullpath | provenance | MaD:103 |
+| test.ps1:56:1:56:11 | remotePath | test.ps1:57:19:57:29 | remotePath | provenance |  |
+| test.ps1:56:15:56:64 | Call to downloadstring | test.ps1:56:1:56:11 | remotePath | provenance | Src:MaD:131  |
+| test.ps1:57:19:57:29 | remotePath | test.ps1:57:19:57:36 | Call to trim | provenance | Config |
+| test.ps1:57:19:57:29 | remotePath | test.ps1:57:19:57:36 | Call to trim | provenance | MaD:134247 |
+nodes
+| run.ps1:4:7:4:14 | request | semmle.label | request |
+| run.ps1:6:1:6:5 | file | semmle.label | file |
+| run.ps1:6:9:6:16 | Request | semmle.label | Request |
+| run.ps1:6:9:6:22 | query | semmle.label | query |
+| run.ps1:6:9:6:27 | file | semmle.label | file |
+| run.ps1:7:30:7:61 | (...) | semmle.label | (...) |
+| run.ps1:7:31:7:60 | Call to join-path | semmle.label | Call to join-path |
+| run.ps1:7:56:7:60 | file | semmle.label | file |
+| test.ps1:1:1:1:9 | response | semmle.label | response |
+| test.ps1:1:13:1:65 | Call to invoke-restmethod | semmle.label | Call to invoke-restmethod |
+| test.ps1:2:1:2:5 | name | semmle.label | name |
+| test.ps1:2:9:2:17 | response | semmle.label | response |
+| test.ps1:2:9:2:26 | filename | semmle.label | filename |
+| test.ps1:5:19:5:23 | name | semmle.label | name |
+| test.ps1:6:13:6:17 | name | semmle.label | name |
+| test.ps1:7:17:7:21 | name | semmle.label | name |
+| test.ps1:8:5:8:9 | name | semmle.label | name |
+| test.ps1:9:21:9:25 | name | semmle.label | name |
+| test.ps1:10:10:10:14 | name | semmle.label | name |
+| test.ps1:11:18:11:22 | name | semmle.label | name |
+| test.ps1:12:15:12:19 | name | semmle.label | name |
+| test.ps1:15:19:15:23 | name | semmle.label | name |
+| test.ps1:16:13:16:17 | name | semmle.label | name |
+| test.ps1:17:29:17:33 | name | semmle.label | name |
+| test.ps1:18:19:18:23 | name | semmle.label | name |
+| test.ps1:19:19:19:23 | name | semmle.label | name |
+| test.ps1:20:5:20:9 | name | semmle.label | name |
+| test.ps1:21:49:21:53 | name | semmle.label | name |
+| test.ps1:22:30:22:34 | name | semmle.label | name |
+| test.ps1:23:17:23:21 | name | semmle.label | name |
+| test.ps1:24:31:24:35 | name | semmle.label | name |
+| test.ps1:25:32:25:36 | name | semmle.label | name |
+| test.ps1:26:35:26:39 | name | semmle.label | name |
+| test.ps1:27:61:27:65 | name | semmle.label | name |
+| test.ps1:28:60:28:64 | name | semmle.label | name |
+| test.ps1:31:1:31:5 | full | semmle.label | full |
+| test.ps1:31:9:31:36 | Call to join-path | semmle.label | Call to join-path |
+| test.ps1:31:32:31:36 | name | semmle.label | name |
+| test.ps1:32:13:32:17 | full | semmle.label | full |
+| test.ps1:33:1:33:9 | combined | semmle.label | combined |
+| test.ps1:33:13:33:58 | Call to combine | semmle.label | Call to combine |
+| test.ps1:33:53:33:57 | name | semmle.label | name |
+| test.ps1:34:13:34:21 | combined | semmle.label | combined |
+| test.ps1:35:13:35:30 | C:\\uploads\\$name | semmle.label | C:\\uploads\\$name |
+| test.ps1:36:13:36:35 | (...) | semmle.label | (...) |
+| test.ps1:37:1:37:11 | normalized | semmle.label | normalized |
+| test.ps1:37:15:37:54 | Call to getfullpath | semmle.label | Call to getfullpath |
+| test.ps1:37:45:37:53 | combined | semmle.label | combined |
+| test.ps1:38:13:38:23 | normalized | semmle.label | normalized |
+| test.ps1:41:31:41:35 | name | semmle.label | name |
+| test.ps1:42:25:42:29 | name | semmle.label | name |
+| test.ps1:43:33:43:37 | name | semmle.label | name |
+| test.ps1:44:26:44:30 | name | semmle.label | name |
+| test.ps1:45:44:45:48 | name | semmle.label | name |
+| test.ps1:47:40:47:44 | name | semmle.label | name |
+| test.ps1:48:33:48:37 | name | semmle.label | name |
+| test.ps1:49:45:49:49 | name | semmle.label | name |
+| test.ps1:50:69:50:73 | name | semmle.label | name |
+| test.ps1:51:39:51:43 | name | semmle.label | name |
+| test.ps1:52:39:52:43 | name | semmle.label | name |
+| test.ps1:56:1:56:11 | remotePath | semmle.label | remotePath |
+| test.ps1:56:15:56:64 | Call to downloadstring | semmle.label | Call to downloadstring |
+| test.ps1:57:19:57:29 | remotePath | semmle.label | remotePath |
+| test.ps1:57:19:57:36 | Call to trim | semmle.label | Call to trim |
+subpaths
