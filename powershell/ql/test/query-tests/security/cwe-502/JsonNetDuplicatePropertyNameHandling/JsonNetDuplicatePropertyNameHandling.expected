@@ -1,0 +1,49 @@
+#select
+| test.ps1:5:45:5:50 | json1 | test.ps1:4:10:4:31 | Call to read-host | test.ps1:5:45:5:50 | json1 | This JSON is parsed without setting DuplicatePropertyNameHandling to Error, and depends on a $@. | test.ps1:4:10:4:31 | Call to read-host | read from stdin |
+| test.ps1:9:23:9:28 | json2 | test.ps1:8:10:8:31 | Call to read-host | test.ps1:9:23:9:28 | json2 | This JSON is parsed without setting DuplicatePropertyNameHandling to Error, and depends on a $@. | test.ps1:8:10:8:31 | Call to read-host | read from stdin |
+| test.ps1:15:45:15:50 | json3 | test.ps1:12:10:12:31 | Call to read-host | test.ps1:15:45:15:50 | json3 | This JSON is parsed without setting DuplicatePropertyNameHandling to Error, and depends on a $@. | test.ps1:12:10:12:31 | Call to read-host | read from stdin |
+| test.ps1:21:44:21:49 | json4 | test.ps1:18:10:18:31 | Call to read-host | test.ps1:21:44:21:49 | json4 | This JSON is parsed without setting DuplicatePropertyNameHandling to Error, and depends on a $@. | test.ps1:18:10:18:31 | Call to read-host | read from stdin |
+| test.ps1:26:24:26:29 | json5 | test.ps1:24:10:24:31 | Call to read-host | test.ps1:26:24:26:29 | json5 | This JSON is parsed without setting DuplicatePropertyNameHandling to Error, and depends on a $@. | test.ps1:24:10:24:31 | Call to read-host | read from stdin |
+| test.ps1:31:43:31:50 | reader6 | test.ps1:29:10:29:31 | Call to read-host | test.ps1:31:43:31:50 | reader6 | This JSON is parsed without setting DuplicatePropertyNameHandling to Error, and depends on a $@. | test.ps1:29:10:29:31 | Call to read-host | read from stdin |
+edges
+| test.ps1:4:1:4:6 | json1 | test.ps1:5:45:5:50 | json1 | provenance |  |
+| test.ps1:4:10:4:31 | Call to read-host | test.ps1:4:1:4:6 | json1 | provenance | Src:MaD:0  |
+| test.ps1:8:1:8:6 | json2 | test.ps1:9:23:9:28 | json2 | provenance |  |
+| test.ps1:8:10:8:31 | Call to read-host | test.ps1:8:1:8:6 | json2 | provenance | Src:MaD:0  |
+| test.ps1:12:1:12:6 | json3 | test.ps1:15:45:15:50 | json3 | provenance |  |
+| test.ps1:12:10:12:31 | Call to read-host | test.ps1:12:1:12:6 | json3 | provenance | Src:MaD:0  |
+| test.ps1:18:1:18:6 | json4 | test.ps1:21:44:21:49 | json4 | provenance |  |
+| test.ps1:18:10:18:31 | Call to read-host | test.ps1:18:1:18:6 | json4 | provenance | Src:MaD:0  |
+| test.ps1:24:1:24:6 | json5 | test.ps1:26:24:26:29 | json5 | provenance |  |
+| test.ps1:24:10:24:31 | Call to read-host | test.ps1:24:1:24:6 | json5 | provenance | Src:MaD:0  |
+| test.ps1:29:1:29:6 | json6 | test.ps1:30:80:30:85 | json6 | provenance |  |
+| test.ps1:29:10:29:31 | Call to read-host | test.ps1:29:1:29:6 | json6 | provenance | Src:MaD:0  |
+| test.ps1:30:1:30:8 | reader6 | test.ps1:31:43:31:50 | reader6 | provenance |  |
+| test.ps1:30:12:30:87 | Call to new | test.ps1:30:1:30:8 | reader6 | provenance |  |
+| test.ps1:30:50:30:86 | Call to new | test.ps1:30:12:30:87 | Call to new | provenance | Config |
+| test.ps1:30:80:30:85 | json6 | test.ps1:30:50:30:86 | Call to new | provenance | Config |
+| test.ps1:30:80:30:85 | json6 | test.ps1:30:50:30:86 | Call to new | provenance | MaD:105 |
+nodes
+| test.ps1:4:1:4:6 | json1 | semmle.label | json1 |
+| test.ps1:4:10:4:31 | Call to read-host | semmle.label | Call to read-host |
+| test.ps1:5:45:5:50 | json1 | semmle.label | json1 |
+| test.ps1:8:1:8:6 | json2 | semmle.label | json2 |
+| test.ps1:8:10:8:31 | Call to read-host | semmle.label | Call to read-host |
+| test.ps1:9:23:9:28 | json2 | semmle.label | json2 |
+| test.ps1:12:1:12:6 | json3 | semmle.label | json3 |
+| test.ps1:12:10:12:31 | Call to read-host | semmle.label | Call to read-host |
+| test.ps1:15:45:15:50 | json3 | semmle.label | json3 |
+| test.ps1:18:1:18:6 | json4 | semmle.label | json4 |
+| test.ps1:18:10:18:31 | Call to read-host | semmle.label | Call to read-host |
+| test.ps1:21:44:21:49 | json4 | semmle.label | json4 |
+| test.ps1:24:1:24:6 | json5 | semmle.label | json5 |
+| test.ps1:24:10:24:31 | Call to read-host | semmle.label | Call to read-host |
+| test.ps1:26:24:26:29 | json5 | semmle.label | json5 |
+| test.ps1:29:1:29:6 | json6 | semmle.label | json6 |
+| test.ps1:29:10:29:31 | Call to read-host | semmle.label | Call to read-host |
+| test.ps1:30:1:30:8 | reader6 | semmle.label | reader6 |
+| test.ps1:30:12:30:87 | Call to new | semmle.label | Call to new |
+| test.ps1:30:50:30:86 | Call to new | semmle.label | Call to new |
+| test.ps1:30:80:30:85 | json6 | semmle.label | json6 |
+| test.ps1:31:43:31:50 | reader6 | semmle.label | reader6 |
+subpaths

@@ -1,0 +1,48 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      When Json.NET (<code>Newtonsoft.Json</code>) is configured with a
+      <code>TypeNameHandling</code> value other than <code>None</code>, the JSON payload names the
+      .NET types to instantiate. A <code>SerializationBinder</code> can make this safe, but only if
+      its <code>BindToType</code> method checks the requested type name against a list of expected
+      types and rejects anything else, by returning <code>$null</code> or throwing an exception.
+      A binder that simply resolves and returns the requested type, such as
+      <code>DefaultSerializationBinder</code>, gives no protection: an attacker can still make the
+      deserializer instantiate arbitrary types, which can lead to remote code execution.
+    </p>
+    <p>
+      This query reports a <code>SerializationBinder</code> or <code>Binder</code> assigned to a
+      <code>JsonSerializerSettings</code> or <code>JsonSerializer</code> object that also uses an
+      unsafe <code>TypeNameHandling</code> value, when the binder is either
+      <code>Newtonsoft.Json.Serialization.DefaultSerializationBinder</code> or a PowerShell class
+      deriving from <code>ISerializationBinder</code>, <code>DefaultSerializationBinder</code> or
+      <code>System.Runtime.Serialization.SerializationBinder</code> whose <code>BindToType</code>
+      method always returns a type derived from the requested type name, never throws, never
+      returns <code>$null</code>, and does not delegate to another binder.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Prefer leaving <code>TypeNameHandling</code> set to <code>None</code>. If polymorphic
+      deserialization is required, implement <code>BindToType</code> so that it only returns types
+      from an explicit allow list and throws an exception (or returns <code>$null</code>) for any
+      other type name.
+    </p>
+  </recommendation>
+  <example>
+    <p>
+      In the following example, the binder returns whatever type the payload asks for, so it does
+      not prevent unsafe deserialization:
+    </p>
+    <sample src="examples/JsonNetInsecureBinderBad.ps1" />
+    <p>The following example only allows the expected types and rejects any other type name:</p>
+    <sample src="examples/JsonNetInsecureBinderGood.ps1" />
+  </example>
+  <references>
+    <li>Newtonsoft: <a href="https://www.newtonsoft.com/json/help/html/SerializeSerializationBinder.htm">Custom SerializationBinder</a>.</li>
+    <li>Newtonsoft: <a href="https://www.newtonsoft.com/json/help/html/T_Newtonsoft_Json_TypeNameHandling.htm">TypeNameHandling Enumeration</a>.</li>
+    <li>Mu&ntilde;oz, Alvaro and Mirosh, Oleksandr: <a href="https://www.blackhat.com/docs/us-17/thursday/us-17-Munoz-Friday-The-13th-JSON-Attacks-wp.pdf">Friday the 13th JSON Attacks</a>.</li>
+    <li>CWE-502: <a href="https://cwe.mitre.org/data/definitions/502.html">Deserialization of Untrusted Data</a>.</li>
+  </references>
+</qhelp>

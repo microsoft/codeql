@@ -1,0 +1,47 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Json.NET (<code>Newtonsoft.Json</code>) can embed .NET type names in JSON documents and use
+      them to choose which type to instantiate during deserialization. This behavior is
+      controlled by the <code>TypeNameHandling</code> setting of
+      <code>JsonSerializerSettings</code> and <code>JsonSerializer</code>. When it is set to any
+      value other than <code>None</code> (<code>Objects</code>, <code>Arrays</code>,
+      <code>All</code> or <code>Auto</code>), an attacker who controls the JSON can make the
+      deserializer instantiate arbitrary types, such as gadget types that run commands, which can
+      lead to remote code execution.
+    </p>
+    <p>
+      This query reports PowerShell code that sets <code>TypeNameHandling</code> to a value other
+      than <code>None</code> on a <code>JsonSerializerSettings</code> or
+      <code>JsonSerializer</code> object, whether by assignment, in a hashtable cast such as
+      <code>[Newtonsoft.Json.JsonSerializerSettings]@{ ... }</code>, or with
+      <code>New-Object -Property</code>, when no <code>SerializationBinder</code> (or legacy
+      <code>Binder</code>) is set on the same object to restrict the types that can be
+      deserialized.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Leave <code>TypeNameHandling</code> set to <code>None</code>, which is the default, and
+      deserialize into a known, specific type. If polymorphic deserialization is required, set
+      <code>SerializationBinder</code> to an <code>ISerializationBinder</code> that only allows an
+      explicit list of expected types and rejects all others.
+    </p>
+  </recommendation>
+  <example>
+    <p>
+      In the following example, <code>TypeNameHandling</code> is set to <code>All</code> without a
+      binder, so the JSON payload can choose any type to instantiate:
+    </p>
+    <sample src="examples/JsonNetUnsafeTypeNameHandlingBad.ps1" />
+    <p>The following example leaves <code>TypeNameHandling</code> set to <code>None</code>:</p>
+    <sample src="examples/JsonNetUnsafeTypeNameHandlingGood.ps1" />
+  </example>
+  <references>
+    <li>Newtonsoft: <a href="https://www.newtonsoft.com/json/help/html/T_Newtonsoft_Json_TypeNameHandling.htm">TypeNameHandling Enumeration</a>.</li>
+    <li>Newtonsoft: <a href="https://www.newtonsoft.com/json/help/html/SerializeSerializationBinder.htm">Custom SerializationBinder</a>.</li>
+    <li>Mu&ntilde;oz, Alvaro and Mirosh, Oleksandr: <a href="https://www.blackhat.com/docs/us-17/thursday/us-17-Munoz-Friday-The-13th-JSON-Attacks-wp.pdf">Friday the 13th JSON Attacks</a>.</li>
+    <li>CWE-502: <a href="https://cwe.mitre.org/data/definitions/502.html">Deserialization of Untrusted Data</a>.</li>
+  </references>
+</qhelp>

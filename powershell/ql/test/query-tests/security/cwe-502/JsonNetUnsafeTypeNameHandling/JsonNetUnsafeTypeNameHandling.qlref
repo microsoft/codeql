@@ -1,0 +1,2 @@
+query: queries/security/cwe-502/JsonNetUnsafeTypeNameHandling.ql
+postprocess: utils/test/InlineExpectationsTestQuery.ql

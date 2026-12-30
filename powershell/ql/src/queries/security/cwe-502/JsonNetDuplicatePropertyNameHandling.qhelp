@@ -1,0 +1,39 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      The Json.NET LINQ-to-JSON methods <code>JToken.Parse</code>, <code>JObject.Parse</code>,
+      <code>JArray.Parse</code> and their <code>Load</code> counterparts accept JSON objects that
+      contain the same property name more than once. By default
+      (<code>DuplicatePropertyNameHandling.Replace</code>) the last value silently wins, and with
+      <code>Ignore</code> the first value wins. Other JSON parsers may resolve duplicates
+      differently, so an attacker who controls the JSON can craft a document that one component
+      validates as harmless while another component, using Json.NET, sees a different value. This
+      can be used to bypass security checks performed on the document.
+    </p>
+    <p>
+      This query reports untrusted data that is parsed by these methods without a
+      <code>JsonLoadSettings</code> object whose <code>DuplicatePropertyNameHandling</code> is set
+      to <code>Error</code>.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Pass a <code>JsonLoadSettings</code> object with <code>DuplicatePropertyNameHandling</code>
+      set to <code>Error</code> when parsing untrusted JSON, so that documents with duplicate
+      property names are rejected.
+    </p>
+  </recommendation>
+  <example>
+    <p>In the following example, user input is parsed with the default settings:</p>
+    <sample src="examples/JsonNetDuplicatePropertyNameHandlingBad.ps1" />
+    <p>The following example rejects documents that contain duplicate property names:</p>
+    <sample src="examples/JsonNetDuplicatePropertyNameHandlingGood.ps1" />
+  </example>
+  <references>
+    <li>Newtonsoft: <a href="https://www.newtonsoft.com/json/help/html/P_Newtonsoft_Json_Linq_JsonLoadSettings_DuplicatePropertyNameHandling.htm">JsonLoadSettings.DuplicatePropertyNameHandling Property</a>.</li>
+    <li>Bishop Fox: <a href="https://bishopfox.com/blog/json-interoperability-vulnerabilities">An Exploration of JSON Interoperability Vulnerabilities</a>.</li>
+    <li>CWE-502: <a href="https://cwe.mitre.org/data/definitions/502.html">Deserialization of Untrusted Data</a>.</li>
+    <li>CWE-436: <a href="https://cwe.mitre.org/data/definitions/436.html">Interpretation Conflict</a>.</li>
+  </references>
+</qhelp>
